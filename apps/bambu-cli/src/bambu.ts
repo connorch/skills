@@ -21,6 +21,7 @@ import { register as registerAnalyze } from "./analyze/index.ts";
 import { register as registerGenerate } from "./generate/index.ts";
 import { register as registerMake } from "./make/index.ts";
 import { register as registerPaint } from "./paint/index.ts";
+import { liveFrame } from "./printer/camera.ts";
 import { register as registerPrinter } from "./printer/index.ts";
 import { register as registerSearch } from "./search/index.ts";
 import { register as registerSlice } from "./slice/index.ts";
@@ -56,9 +57,7 @@ async function withFtp<T>(printer: Printer, run: (ftp: FtpClient) => Promise<T>)
   }
 }
 
-// One JPEG from the camera stream on 6000: an 80-byte auth packet, then a
-// 16-byte frame header whose first 4 bytes are the JPEG size.
-const MAX_FRAME_BYTES = 16 * 1024 * 1024;
+// One live JPEG from the camera stream on 6000, after an 80-byte auth packet.
 async function snapshot(printer: Printer, out: string) {
   const auth = Buffer.alloc(80);
   auth.writeUInt32LE(0x40, 0);
@@ -72,12 +71,12 @@ async function snapshot(printer: Printer, out: string) {
     socket.once("secureConnect", () => socket.write(auth));
     socket.on("data", (chunk: Buffer) => {
       buffer = Buffer.concat([buffer, chunk]);
-      if (buffer.length < 16) return;
-      const size = buffer.readUInt32LE(0);
-      // A camera frame is a JPEG of a few hundred KB; anything past this is not one.
-      if (size > MAX_FRAME_BYTES)
-        return socket.destroy(new Error(`camera announced a ${size} byte frame`));
-      if (buffer.length >= 16 + size) done(buffer.subarray(16, 16 + size));
+      try {
+        const frame = liveFrame(buffer);
+        if (frame) done(frame);
+      } catch (error) {
+        socket.destroy(error instanceof Error ? error : new Error(String(error)));
+      }
     });
     socket.on("error", reject);
     socket.on("end", () => reject(new Error("camera closed the connection (wrong access code?)")));
