@@ -75,7 +75,8 @@ async function snapshot(printer: Printer, out: string) {
         const frame = liveFrame(buffer);
         if (frame) done(frame);
       } catch (error) {
-        socket.destroy(error instanceof Error ? error : new Error(String(error)));
+        reject(error);
+        socket.destroy();
       }
     });
     socket.on("error", reject);
