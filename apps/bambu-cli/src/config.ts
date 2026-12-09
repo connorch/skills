@@ -153,6 +153,12 @@ export class Config {
     return Settings.parse(result);
   }
 
+  // Where generated Models and the watch event log go: output_dir if set, else
+  // `output` beside config.json, so the default never lands in the current directory.
+  outputDir(): string {
+    return this.settings().output_dir ?? join(this.dir, "output");
+  }
+
   save(settings: Settings): void {
     mkdirSync(this.dir, { recursive: true });
     // Written beside the file and renamed, so an interrupted write cannot leave

@@ -123,14 +123,10 @@ export function register(program: Command, config: Config): void {
             throw new RangeError("--interval must be at least 10 seconds");
           if (!/^\d+$/.test(options.waitStart) || !Number.isSafeInteger(waitStart))
             throw new RangeError("--wait-start must be a whole number of minutes");
-          const deps = defaultWatchDependencies(
-            config.dir,
-            config.settings().output_dir,
-            (event) => {
-              if (options.json) events.push(event);
-              if (!options.json) console.log(`\u{1F4E2} NOTIFY: ${event.title} - ${event.message}`);
-            },
-          );
+          const deps = defaultWatchDependencies(config.dir, config.outputDir(), (event) => {
+            if (options.json) events.push(event);
+            if (!options.json) console.log(`\u{1F4E2} NOTIFY: ${event.title} - ${event.message}`);
+          });
           // watch reports connection failures through its diagnostic and
           // returns 1; under --json the last diagnostic becomes the error document.
           let lastDiagnostic = "";

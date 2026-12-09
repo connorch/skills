@@ -39,8 +39,8 @@ export interface MonitorStore {
 }
 
 // Keep scheduler state atomically and retain the last 500 log entries after 1000.
-// The event log lives under output_dir (upstream's ./bambu-output by default).
-export function fileStore(configDir: string, outputDir = "./bambu-output"): MonitorStore {
+// The event log lives under the output directory (Config.outputDir).
+export function fileStore(configDir: string, outputDir: string): MonitorStore {
   const statePath = join(configDir, "monitor-state.json"),
     logPath = join(outputDir, "monitor", "events.jsonl");
   return {
@@ -83,7 +83,7 @@ export interface WatchDependencies {
 }
 export function defaultWatchDependencies(
   configDir: string,
-  outputDir: string | undefined,
+  outputDir: string,
   announce: (event: Event) => void,
 ): WatchDependencies {
   return {
