@@ -67,6 +67,12 @@ describe("settings", () => {
     const env = new Config({ dir, env: { BAMBU_OUTPUT_DIR: "~" }, keychain: fakeKeychain() });
     expect(env.settings().output_dir).toBe(homedir());
   });
+  it("puts output beside config.json unless output_dir is set", () => {
+    const config = new Config({ dir, env: {}, keychain: fakeKeychain() });
+    expect(config.outputDir()).toBe(join(dir, "output"));
+    config.set({ output_dir: "/tmp/prints" });
+    expect(config.outputDir()).toBe("/tmp/prints");
+  });
 });
 
 describe("secrets", () => {
