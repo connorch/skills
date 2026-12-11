@@ -33,6 +33,9 @@ skills add connorch/skills --skill full-send
 skills add connorch/skills --skill full-stop
 skills add connorch/skills --skill modernize
 skills add connorch/skills --skill handoff
+skills add connorch/skills --skill grill-with-docs
+skills add connorch/skills --skill grilling
+skills add connorch/skills --skill domain-modeling
 skills add connorch/skills --skill html-communication
 skills add connorch/skills --skill vaut-file-hosting
 skills add connorch/skills --skill fleet-exec
@@ -47,7 +50,7 @@ skills add connorch/skills --skill improve
 You can also install multiple specific skills in one command:
 
 ```sh
-skills add connorch/skills --skill qa-ux-plan qa-ux-verify codex-review codex-implementation claude-code-subagent shape-check shape-fix pull-upstream babysit-pr merge-risk file-pr leaving-pr-comments sol-loop full-send full-stop modernize handoff html-communication vaut-file-hosting fleet-exec jev mac-vm bambu-print t3-browser motion-explainer improve
+skills add connorch/skills --skill qa-ux-plan qa-ux-verify codex-review codex-implementation claude-code-subagent shape-check shape-fix pull-upstream babysit-pr merge-risk file-pr leaving-pr-comments sol-loop full-send full-stop modernize handoff grill-with-docs grilling domain-modeling html-communication vaut-file-hosting fleet-exec jev mac-vm bambu-print t3-browser motion-explainer improve
 ```
 
 ## Shipping to your machines
@@ -137,6 +140,9 @@ These skills help you plan, verify, write, refactor, and fix code.
 - **shape-fix** - Run shape-check, then fix what it found: residue cleanup and in-scope changes, with walk-backs that would widen the PR listed as follow-ups. Triggered by "shape fix".
 - **pull-upstream** - Sync a fork with its upstream: inventory the fork's features, merge upstream in with upstream taking priority, re-apply the fork's work on top, and verify every feature survived - clean merges included.
 - **handoff** - Compact the current conversation into a handoff document in the OS temp directory so a fresh agent can pick up the work. Invoked by the user only. Adapted from a skill by [Matt Pocock](https://github.com/mattpocock/skills).
+- **grill-with-docs** - A relentless interview to sharpen a plan or design that writes ADRs and glossary entries as it goes, by loading the `grilling` and `domain-modeling` skills. Invoked by the user only. Adapted from a skill by [Matt Pocock](https://github.com/mattpocock/skills).
+- **grilling** - Interview the user relentlessly about a plan, decision, or idea, a round of numbered questions with recommended answers at a time, until every branch of the design tree is settled. Adapted from a skill by [Matt Pocock](https://github.com/mattpocock/skills).
+- **domain-modeling** - Build and sharpen a project's domain model: challenge terms, probe edge cases, and record the glossary and ADRs as decisions crystallise. Adapted from a skill by [Matt Pocock](https://github.com/mattpocock/skills).
 - **babysit-pr** - Monitor a pull request through review and CI with one watcher (T3 Code's `watch_pull_request`, or the bundled `pr-wait` script), verifying bot findings, fixing real failures, and dismissing false positives with reasons. From Theo Browne's [tstack](https://github.com/t3dotgg/tstack) (MIT, see `vendor/tstack/LICENSE`).
 - **file-pr** - File a concise PR whose title explains why the change matters and whose description leads with the problem. From Theo Browne's [tstack](https://github.com/t3dotgg/tstack) (MIT, see `vendor/tstack/LICENSE`).
 - **leaving-pr-comments** - Format every GitHub comment an agent posts on the user's behalf, with an attribution note and a direct reply. From Theo Browne's [tstack](https://github.com/t3dotgg/tstack) (MIT, see `vendor/tstack/LICENSE`).
