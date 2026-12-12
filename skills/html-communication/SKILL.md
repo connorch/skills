@@ -10,7 +10,7 @@ metadata:
 ## When to Use
 
 Use this skill when the user wants a plan, spec, write-up, findings, summary,
-report, comparison, or set of UI mocks presented as readable HTML.
+report, or comparison presented as readable HTML.
 
 Do not use it for HTML that ships as part of a product.
 
@@ -52,7 +52,7 @@ This palette is a suggestion. Use unless you have a need or are asked to deviate
 
 ## UI Mocks
 
-For mocks, design options, or variants, follow the $mock-iteration skill for the page and the session; this skill still covers writing and publishing it.
+For mocks, design options, or variants, use the $mock-iteration skill instead. It covers the page and publishing on its own.
 
 ## Publish
 

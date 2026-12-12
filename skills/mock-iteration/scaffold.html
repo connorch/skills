@@ -1,68 +1,97 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TITLE mocks</title>
-<style>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
+<!-- THEME: replace this block with the app's theme (see SKILL.md, Theme). Fallback: shadcn neutral. -->
+<style type="text/tailwindcss">
+  @custom-variant dark (&:is(.dark *));
   :root {
-    --bg: #121212; --surface: #1a1a1a; --surface-2: #222222; --text: #e0e0e0;
-    --muted: #a0a0a0; --border: #2a2a2a; --accent: #90caf9;
-    --success: #a5d6a7; --warning: #ffcc80; --danger: #cf6679;
+    --radius: 0.625rem;
+    --background: oklch(1 0 0); --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0); --card-foreground: oklch(0.145 0 0);
+    --popover: oklch(1 0 0); --popover-foreground: oklch(0.145 0 0);
+    --primary: oklch(0.205 0 0); --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0); --secondary-foreground: oklch(0.205 0 0);
+    --muted: oklch(0.97 0 0); --muted-foreground: oklch(0.556 0 0);
+    --accent: oklch(0.97 0 0); --accent-foreground: oklch(0.205 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.922 0 0); --input: oklch(0.922 0 0); --ring: oklch(0.708 0 0);
   }
-  * { box-sizing: border-box; }
-  body { margin: 0 auto; max-width: 1400px; padding: 16px; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
-  h1 { font-size: 18px; margin: 0 0 12px; }
-  table { border-collapse: collapse; width: 100%; margin-bottom: 16px; }
-  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
-  th[colspan] { background: var(--surface); }
-  td:first-child { white-space: nowrap; width: 1%; }
-  details { border-top: 1px solid var(--border); }
-  summary { cursor: pointer; padding: 8px 0; font-weight: 600; font-size: 15px; user-select: none; }
-  .tag { margin-left: 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
-  .tag.decided { color: var(--success); }
-  .tag.open { color: var(--warning); }
-  .options { display: flex; flex-wrap: wrap; gap: 16px; padding-bottom: 16px; }
-  .option { flex: 1 1 320px; min-width: 0; }
-  .option > h3 { font-size: 13px; margin: 0 0 6px; }
-  img { max-width: 100%; cursor: zoom-in; }
-  #lightbox { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgb(0 0 0 / .9); cursor: zoom-out; z-index: 100; }
-  #lightbox.shown { display: flex; }
-  #lightbox img { max-width: 96vw; max-height: 96vh; cursor: zoom-out; }
+  .dark {
+    --background: oklch(0.145 0 0); --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0); --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.205 0 0); --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0); --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0); --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0); --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0); --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%); --input: oklch(1 0 0 / 15%); --ring: oklch(0.556 0 0);
+  }
+  @theme inline {
+    --color-background: var(--background); --color-foreground: var(--foreground);
+    --color-card: var(--card); --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover); --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary); --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent); --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-border: var(--border); --color-input: var(--input); --color-ring: var(--ring);
+    --radius-sm: calc(var(--radius) - 4px); --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius); --radius-xl: calc(var(--radius) + 4px);
+  }
+  @layer base {
+    * { @apply border-border; }
+    body { @apply bg-background text-foreground; }
+  }
 </style>
 </head>
-<body>
-<h1>TITLE</h1>
+<body class="mx-auto max-w-[1400px] p-4 text-sm">
+<h1 class="mb-3 text-lg font-semibold">TITLE</h1>
 
-<!-- Decisions: one header row per category, one row per question. Status is Decided or Open. -->
-<table>
-  <thead><tr><th>Q</th><th>Decision</th><th>Status</th></tr></thead>
+<!-- Decisions: one header row per category, one row per question. -->
+<table class="mb-4 w-full border-collapse [&_td]:border-b [&_td]:px-2 [&_td]:py-1 [&_td]:align-top [&_th]:px-2 [&_th]:py-1 [&_th]:text-left">
+  <thead><tr class="border-b"><th class="w-px">Q</th><th>Decision</th><th class="w-px">Status</th></tr></thead>
   <tbody>
-    <tr><th colspan="3">Status</th></tr>
-    <tr><td>Q1</td><td>Where the status indicator sits: B (header, right)</td><td class="tag decided">Decided</td></tr>
-    <tr><th colspan="3">Modal</th></tr>
-    <tr><td>Q2</td><td>Container for device setup</td><td class="tag open">Open</td></tr>
+    <tr class="bg-muted"><th colspan="3">Status</th></tr>
+    <tr><td>Q1</td><td>Where the status indicator sits: B (header, right)</td><td><span data-tag="decided">Decided</span></td></tr>
+    <tr class="bg-muted"><th colspan="3">Modal</th></tr>
+    <tr><td>Q2</td><td>Container for device setup</td><td><span data-tag="open">Open</span></td></tr>
   </tbody>
 </table>
 
 <!-- One <details> per category. Only the section under discussion carries `open`. -->
-<details>
-  <summary>Status<span class="tag decided">Decided</span></summary>
-  <div class="options">
-    <section class="option"><h3>B - header, right</h3><!-- mock --></section>
+<details class="border-t">
+  <summary class="cursor-pointer py-2 text-base font-semibold select-none">Status <span data-tag="decided">Decided</span></summary>
+  <div class="flex flex-wrap gap-4 pb-4">
+    <section class="min-w-0 flex-[1_1_320px]"><h3 class="mb-1.5 text-xs font-semibold">B - header, right</h3><!-- mock --></section>
   </div>
 </details>
 
-<details open>
-  <summary>Modal<span class="tag open">Open</span></summary>
-  <div class="options">
-    <section class="option"><h3>C - full-screen modal</h3><!-- mock --></section>
-    <section class="option"><h3>D - bottom drawer</h3><!-- mock --></section>
-    <section class="option"><h3>E - inline panel</h3><!-- mock --></section>
+<details class="border-t" open>
+  <summary class="cursor-pointer py-2 text-base font-semibold select-none">Modal <span data-tag="open">Open</span></summary>
+  <div class="flex flex-wrap gap-4 pb-4">
+    <section class="min-w-0 flex-[1_1_320px]"><h3 class="mb-1.5 text-xs font-semibold">C - full-screen modal</h3><!-- mock --></section>
+    <section class="min-w-0 flex-[1_1_320px]"><h3 class="mb-1.5 text-xs font-semibold">D - bottom drawer</h3><!-- mock --></section>
+    <section class="min-w-0 flex-[1_1_320px]"><h3 class="mb-1.5 text-xs font-semibold">E - inline panel</h3><!-- mock --></section>
   </div>
 </details>
 
-<div id="lightbox"><img alt=""></div>
+<div id="lightbox" hidden class="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/90">
+  <img alt="" class="max-h-[96vh] max-w-[96vw]">
+</div>
+
+<style type="text/tailwindcss">
+  /* Page chrome, kept out of the theme block so swapping the theme leaves it intact. */
+  [data-tag] { @apply ml-2 text-[11px] font-bold tracking-wide uppercase; }
+  [data-tag="decided"] { @apply text-emerald-500; }
+  [data-tag="open"] { @apply text-amber-500; }
+  details img { @apply max-w-full cursor-zoom-in; }
+</style>
 
 <script>
   // Cmd-click (Ctrl-click off macOS) on any section header expands or collapses every section.
@@ -79,15 +108,15 @@
   const lightbox = document.getElementById("lightbox");
   const big = lightbox.querySelector("img");
   document.addEventListener("click", (event) => {
-    if (lightbox.classList.contains("shown")) { lightbox.classList.remove("shown"); return; }
+    if (!lightbox.hidden) { lightbox.hidden = true; return; }
     const img = event.target.closest("img");
     if (!img) return;
     big.src = img.currentSrc || img.src;
     big.alt = img.alt;
-    lightbox.classList.add("shown");
+    lightbox.hidden = false;
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") lightbox.classList.remove("shown");
+    if (event.key === "Escape") lightbox.hidden = true;
   });
 </script>
 </body>
