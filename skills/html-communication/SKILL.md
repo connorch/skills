@@ -25,8 +25,9 @@ Create one self-contained HTML file, capped at 1MB.
 - Use semantic HTML, inline CSS, inline SVG, and HTTPS or data-URL images.
 - Use diagrams, charts, or visualizations when you think it will actually be useful to the user. Connor is a visual learner.
 - Use an inline classic script only when interactivity materially helps. Keep
-  scripted pages useful without JavaScript; the sandbox blocks storage, fetch,
-  workers, frames, forms, and popups.
+  scripted pages useful without JavaScript. Vaut runs the page in a sandbox
+  with an opaque origin: scripts cannot fetch Vaut URLs (inline the data
+  instead), and IndexedDB, cookies, and workers do not work.
 - In script-free files, give external links `target="_blank"` and
   `rel="noopener noreferrer"`. If any script exists, omit `target="_blank"`.
 
