@@ -1,0 +1,3 @@
+interface:
+  display_name: "Mock Iteration"
+  short_description: "Iterate on UI mocks on one living page until a direction is locked"
