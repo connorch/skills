@@ -52,13 +52,7 @@ This palette is a suggestion. Use unless you have a need or are asked to deviate
 
 ## UI Mocks
 
-When the user asks for variants:
-
-- Render real styled variants, not descriptions.
-- Label them `A`, `B`, `C`... for easy selection.
-- Lay them out for direct comparison.
-- Keep one file across iterations and publish to the same `--at` path so its
-  URL stays stable.
+For mocks, design options, or variants, follow the $mock-iteration skill for the page and the session; this skill still covers writing and publishing it.
 
 ## Publish
 

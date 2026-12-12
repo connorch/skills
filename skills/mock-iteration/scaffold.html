@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TITLE mocks</title>
+<style>
+  :root {
+    --bg: #121212; --surface: #1a1a1a; --surface-2: #222222; --text: #e0e0e0;
+    --muted: #a0a0a0; --border: #2a2a2a; --accent: #90caf9;
+    --success: #a5d6a7; --warning: #ffcc80; --danger: #cf6679;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 1400px; padding: 16px; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
+  h1 { font-size: 18px; margin: 0 0 12px; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 16px; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th[colspan] { background: var(--surface); }
+  td:first-child { white-space: nowrap; width: 1%; }
+  details { border-top: 1px solid var(--border); }
+  summary { cursor: pointer; padding: 8px 0; font-weight: 600; font-size: 15px; user-select: none; }
+  .tag { margin-left: 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .tag.decided { color: var(--success); }
+  .tag.open { color: var(--warning); }
+  .options { display: flex; flex-wrap: wrap; gap: 16px; padding-bottom: 16px; }
+  .option { flex: 1 1 320px; min-width: 0; }
+  .option > h3 { font-size: 13px; margin: 0 0 6px; }
+  img { max-width: 100%; cursor: zoom-in; }
+  #lightbox { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgb(0 0 0 / .9); cursor: zoom-out; z-index: 100; }
+  #lightbox.shown { display: flex; }
+  #lightbox img { max-width: 96vw; max-height: 96vh; cursor: zoom-out; }
+</style>
+</head>
+<body>
+<h1>TITLE</h1>
+
+<!-- Decisions: one header row per category, one row per question. Status is Decided or Open. -->
+<table>
+  <thead><tr><th>Q</th><th>Decision</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><th colspan="3">Status</th></tr>
+    <tr><td>Q1</td><td>Where the status indicator sits: B (header, right)</td><td class="tag decided">Decided</td></tr>
+    <tr><th colspan="3">Modal</th></tr>
+    <tr><td>Q2</td><td>Container for device setup</td><td class="tag open">Open</td></tr>
+  </tbody>
+</table>
+
+<!-- One <details> per category. Only the section under discussion carries `open`. -->
+<details>
+  <summary>Status<span class="tag decided">Decided</span></summary>
+  <div class="options">
+    <section class="option"><h3>B - header, right</h3><!-- mock --></section>
+  </div>
+</details>
+
+<details open>
+  <summary>Modal<span class="tag open">Open</span></summary>
+  <div class="options">
+    <section class="option"><h3>C - full-screen modal</h3><!-- mock --></section>
+    <section class="option"><h3>D - bottom drawer</h3><!-- mock --></section>
+    <section class="option"><h3>E - inline panel</h3><!-- mock --></section>
+  </div>
+</details>
+
+<div id="lightbox"><img alt=""></div>
+
+<script>
+  // Cmd-click (Ctrl-click off macOS) on any section header expands or collapses every section.
+  document.querySelectorAll("summary").forEach((summary) => {
+    summary.addEventListener("click", (event) => {
+      if (!event.metaKey && !event.ctrlKey) return;
+      event.preventDefault();
+      const open = !summary.parentElement.open;
+      document.querySelectorAll("details").forEach((d) => { d.open = open; });
+    });
+  });
+
+  // Clicking any image opens it full screen; a click or Escape closes it.
+  const lightbox = document.getElementById("lightbox");
+  const big = lightbox.querySelector("img");
+  document.addEventListener("click", (event) => {
+    if (lightbox.classList.contains("shown")) { lightbox.classList.remove("shown"); return; }
+    const img = event.target.closest("img");
+    if (!img) return;
+    big.src = img.currentSrc || img.src;
+    big.alt = img.alt;
+    lightbox.classList.add("shown");
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") lightbox.classList.remove("shown");
+  });
+</script>
+</body>
+</html>
