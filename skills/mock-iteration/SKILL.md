@@ -14,14 +14,14 @@ The page mocks one or more **surfaces**: each a thing being designed (an activit
 ## Loop
 
 1. **Build.** Update the living page for this round. On the first round, start from a copy of [`scaffold.html`](scaffold.html), which already carries the page behaviour under [Page](#page), and swap in the app's [Theme](#theme).
-2. **Publish** to the same vaut path every round (see [Publish](#publish)), so the URL stays stable and vaut keeps every earlier version.
-3. **Report and stop.** Reply with the URL, every option added or removed (by label), and at most one question (see [Questions](#questions)). Then wait for Connor.
+2. **Publish** to the same vaut path every round and name the result `round-<n>` (see [Publish](#publish)), so the URL stays stable and every round stays reachable by name.
+3. **Report and stop.** Reply with the URL, the round's Name, every option added or removed (by label), and at most one question (see [Questions](#questions)). Then wait for Connor.
 
-The round is done when the page is republished and the reply names every option added or removed. Real components stay untouched until Connor locks a direction. Implementation, PR splitting, and rollout strategy wait until the design is settled; raise them then.
+The round is done when the page is republished, the round is named, and the reply names every option added or removed. Real components stay untouched until Connor locks a direction. Implementation, PR splitting, and rollout strategy wait until the design is settled; raise them then.
 
 ## Picks and locks
 
-You **prune**: the page shows only options Connor is still likely to choose. Vaut's version history keeps everything removed.
+You **prune**: the page shows only options Connor is still likely to choose. Each round's Named Version keeps everything removed.
 
 - A **pick** ("I like 2C") narrows the surface: delete its other options and add new variants of the pick (2D, 2E). The surface stays Open.
 - Prune any other option Connor's feedback rules out, named or not.
@@ -68,6 +68,7 @@ Connor has given standing permission to upload the living page every round, in e
 
 - Name the file in kebab-case, ending in `.html`.
 - First round: `vaut put --at docs/<file name> <file path>`. Every later round: the same command with `--force`. Uploads are private by default; only Connor can open the URL.
+- After each upload, name it: `vaut name docs/<file name> round-<n>`, counting from `round-1`. This snapshots the page as a Named Version, reachable at `?version=round-<n>`, so Connor can ask for "the round 3 options" back. Continue from the highest `round-<n>` in `vaut history docs/<file name>`; a Name is never reused.
 - Report the URL only after the upload succeeds. If `vaut` is missing or not signed in, tell Connor.
 - Keep the private URL out of public PRs and issues.
 
