@@ -46,7 +46,11 @@ Labels are **permanent**: each names one surface or option for the whole session
 
 Mocks are written in **Tailwind** utilities, styled with the app's own theme, so they sit cohesively in the app and their classes carry straight into implementation. Use the app's shadcn class strings for any component it already has.
 
-The scaffold loads Tailwind from its pinned CDN script and compiles the `<style type="text/tailwindcss">` block in the browser. Replace that block's contents with the app's theme: find the CSS file holding `@import "tailwindcss"` or `@theme` (shadcn puts it in `globals.css` or `styles.css`) and copy its `@custom-variant`, `:root`, `.dark`, `@theme`, and `@layer base` blocks. Leave out `@import` and `@plugin` lines; the CDN cannot load packages. For a Tailwind v3 app, write its `tailwind.config` colours, radii, and fonts as an `@theme` block. With no app theme in reach, keep the scaffold's shadcn neutral fallback.
+The scaffold loads Tailwind from its pinned CDN script and compiles the `<style type="text/tailwindcss">` block in the browser. Replace that block's contents with the app's theme: find the CSS file holding `@import "tailwindcss"` or `@theme` (shadcn puts it in `globals.css` or `styles.css`) and copy its `@custom-variant`, `:root`, `.dark`, `@theme`, and `@layer base` blocks. Leave out `@import` and `@plugin` lines; the CDN cannot load packages. With no app theme in reach, keep the scaffold's shadcn neutral fallback.
+
+**Fonts.** A theme font set at runtime (`--font-sans: var(--font-geist-sans)` from `next/font`) is undefined in the mock, which then falls back to the system font. Load the same font from Google Fonts with a `<link>` in `<head>` and define the variable in the theme block (`:root { --font-geist-sans: "Geist", ui-sans-serif, system-ui, sans-serif; }`). A font Google Fonts lacks keeps the system stack.
+
+**Icons.** The scaffold loads Iconify, which renders any icon set as `<iconify-icon icon="<prefix>:<name>">`. Use the app's icon library: find it in `package.json` and use its prefix (`lucide-react` → `lucide`, `@tabler/icons-react` → `tabler`, `@heroicons/react` → `heroicons`, `@phosphor-icons/react` → `ph`, `@radix-ui/react-icons` → `radix-icons`; for `react-icons`, the import path's set, such as `react-icons/lu` → `lucide`). Names are the component name in kebab-case, without the library's prefix or `Icon` affix: `<ChevronDown />` is `lucide:chevron-down`, `<IconSettings />` is `tabler:settings`, `<LuBell />` is `lucide:bell`. A non-default style is a suffix, such as `heroicons:bell-solid`.
 
 The `dark` class on `<html>` picks the mode; set it to the app's default.
 
@@ -60,7 +64,7 @@ The `dark` class on `<html>` picks the mode; set it to the app's default.
 - **Realistic states.** Mock the real current setup (only the devices that exist today, real names, real counts), plus a fully loaded case where it shows how the design scales. Copy uses the app's real wording and the terms in its `CONTEXT.md`, if one exists.
 - **Style.** Information-dense, minimal copy. Plain sections on hairline dividers, with headers sitting directly on their content: no decorative cards or pills, no subtitle lines. Hyphens for every dash. Static visuals only: no pulse, shimmer, or spinners.
 
-The page is one self-contained HTML file of any size, readable on a phone. Its only external script is the scaffold's Tailwind CDN; behaviour goes in an inline `<script>` using `addEventListener`. It holds no secrets, private URLs, or local filesystem paths.
+The page is one self-contained HTML file of any size, readable on a phone. Its external resources are the scaffold's Tailwind and Iconify scripts and any Google Fonts stylesheet; behaviour goes in an inline `<script>` using `addEventListener`. It holds no secrets, private URLs, or local filesystem paths.
 
 ## Publish
 
