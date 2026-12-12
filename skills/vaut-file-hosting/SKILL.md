@@ -85,9 +85,13 @@ plain `vaut put` for everything else. Updating a published document keeps it
 public - visibility belongs to the path and only changes via
 `vaut visibility set` or an explicit `--public`/`--private` on the upload.
 
+`vaut mv <path-or-url> <new-path>` gives a file a new path. Its versions,
+named ones included, move with it, and the old URL stops working.
+
 ```sh
 vaut put --at docs/q3-roadmap.html /tmp/q3-roadmap.html
 vaut put --at docs/q3-roadmap.html --force /tmp/q3-roadmap.html  # update in place
+vaut mv docs/q3-roadmap.html plans/q3-roadmap.html
 ```
 
 ## Version history
@@ -104,10 +108,21 @@ first, with the current one marked. `vaut diff` fetches two versions and runs
 previous version against its current one - "what changed in the last
 update?".
 
+`vaut name <path-or-url> <name>` names a version, to mark a milestone while
+iterating (`approved`, `sent-to-client`). On a stable path it saves the
+current file as a named version, overwriting nothing; on a version's URL it
+moves that version to the name, which is also how a rename works. The name
+takes the timestamp's place, so `<path>/archive/approved` and
+`<path>?version=approved` reach it, and `vaut history` shows it. A name is
+lowercase `a-z 0-9 . _ -`, unique per path, and stays with its bytes: to
+reuse one, `vaut rm` that named version first. Named versions are private
+like every version.
+
 ```sh
 vaut history docs/q3-roadmap.html
 vaut diff docs/q3-roadmap.html                  # previous vs current
 vaut diff <old-url-or-path> <new-url-or-path>   # any two versions
+vaut name docs/q3-roadmap.html approved         # save the current file as `approved`
 ```
 
 ## Deleting
