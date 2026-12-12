@@ -53,31 +53,31 @@
 <body class="mx-auto max-w-[1400px] p-4 text-sm">
 <h1 class="mb-3 text-lg font-semibold">TITLE</h1>
 
-<!-- Decisions: one header row per category, one row per question. -->
+<!-- Decisions: one header row per surface, one row per question. -->
 <table class="mb-4 w-full border-collapse [&_td]:border-b [&_td]:px-2 [&_td]:py-1 [&_td]:align-top [&_th]:px-2 [&_th]:py-1 [&_th]:text-left">
   <thead><tr class="border-b"><th class="w-px">Q</th><th>Decision</th><th class="w-px">Status</th></tr></thead>
   <tbody>
-    <tr class="bg-muted"><th colspan="3">Status</th></tr>
-    <tr><td>Q1</td><td>Where the status indicator sits: B (header, right)</td><td><span data-tag="decided">Decided</span></td></tr>
-    <tr class="bg-muted"><th colspan="3">Modal</th></tr>
+    <tr class="bg-muted"><th colspan="3">Surface 1: Status indicator</th></tr>
+    <tr><td>Q1</td><td>Where the status indicator sits: 1B (header, right)</td><td><span data-tag="decided">Decided</span></td></tr>
+    <tr class="bg-muted"><th colspan="3">Surface 2: Device modal</th></tr>
     <tr><td>Q2</td><td>Container for device setup</td><td><span data-tag="open">Open</span></td></tr>
   </tbody>
 </table>
 
-<!-- One <details> per category. Only the section under discussion carries `open`. -->
+<!-- One <details> per surface. Only the surface under discussion this round carries `open`. -->
 <details class="border-t">
-  <summary class="cursor-pointer py-2 text-base font-semibold select-none">Status <span data-tag="decided">Decided</span></summary>
+  <summary class="cursor-pointer py-2 text-base font-semibold select-none">Surface 1: Status indicator <span data-tag="decided">Decided</span></summary>
   <div class="flex flex-wrap gap-4 pb-4">
-    <section class="min-w-0 flex-[1_1_320px]"><h3 class="mb-1.5 text-xs font-semibold">B - header, right</h3><!-- mock --></section>
+    <section class="min-w-0 flex-[1_1_320px]"><h3 class="mb-1.5 text-xs font-semibold">Option 1B - header, right</h3><!-- mock --></section>
   </div>
 </details>
 
 <details class="border-t" open>
-  <summary class="cursor-pointer py-2 text-base font-semibold select-none">Modal <span data-tag="open">Open</span></summary>
+  <summary class="cursor-pointer py-2 text-base font-semibold select-none">Surface 2: Device modal <span data-tag="open">Open</span></summary>
   <div class="flex flex-wrap gap-4 pb-4">
-    <section class="min-w-0 flex-[1_1_320px]"><h3 class="mb-1.5 text-xs font-semibold">C - full-screen modal</h3><!-- mock --></section>
-    <section class="min-w-0 flex-[1_1_320px]"><h3 class="mb-1.5 text-xs font-semibold">D - bottom drawer</h3><!-- mock --></section>
-    <section class="min-w-0 flex-[1_1_320px]"><h3 class="mb-1.5 text-xs font-semibold">E - inline panel</h3><!-- mock --></section>
+    <section class="min-w-0 flex-[1_1_320px]"><h3 class="mb-1.5 text-xs font-semibold">Option 2A - full-screen modal</h3><!-- mock --></section>
+    <section class="min-w-0 flex-[1_1_320px]"><h3 class="mb-1.5 text-xs font-semibold">Option 2B - bottom drawer</h3><!-- mock --></section>
+    <section class="min-w-0 flex-[1_1_320px]"><h3 class="mb-1.5 text-xs font-semibold">Option 2C - inline panel</h3><!-- mock --></section>
   </div>
 </details>
 
