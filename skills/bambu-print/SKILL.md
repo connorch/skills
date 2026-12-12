@@ -29,15 +29,15 @@ Commands print a `bambu: ...` line to stderr and exit 1 (failed) or 2 (usage) on
    until `bambu status` shows `RUNNING`.
 2. **Check the plate before every print.** Take a fresh `bambu snapshot` and view it beside
    [`references/empty-plate.jpg`](references/empty-plate.jpg), the same camera on a known-empty
-   plate. Only what differs from the baseline counts; the bed height and toolhead position may
-   differ between the two. The white bar on the back right edge of the bed, by the right Z rod,
-   and the thin grey square printed on the plate are part of the printer and appear in the
-   baseline. A `FINISH` state usually means the last print is still on the plate. If anything is
-   on it, or the image is unclear, do not print: send Connor the snapshot and wait. After he
-   says he cleared it, take a new one. Dark filament on the textured plate is hard to see in the
-   camera, and the bed and chamber light cannot be moved from here (cloud mode); when a plate or
-   first-layer snapshot is unreadable, say so and ask Connor to look rather than calling it
-   clear.
+   plate. Anything that differs from the baseline is on the plate, except the bed height and
+   toolhead position, which move between frames. The white bar on the back right edge of the
+   bed, by the right Z rod, and the thin grey square printed on the plate are part of the
+   printer and appear in the baseline. A `FINISH` state usually means the last print is still on
+   the plate. If anything is on it, or the image is unclear, do not print: send Connor the
+   snapshot and wait. After he says he cleared it, take a new one. Dark filament on the textured
+   plate is hard to see in the camera, and the bed and chamber light cannot be moved from here
+   (cloud mode); when a plate or first-layer snapshot is unreadable, say so and ask Connor to
+   look rather than calling it clear.
 3. **Never start a print while the printer is busy** (`RUNNING`, `PAUSE`, `PREPARE`).
 4. **Analyze every Model**, downloaded, generated, made, or supplied. Add `--orient` for
    downloaded Models only (they arrive in arbitrary orientations); generated Models already
