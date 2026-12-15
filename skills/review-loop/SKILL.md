@@ -1,18 +1,15 @@
 ---
-name: sol-loop
-description: Use when the user says "sol loop".
+name: review-loop
+description: Run an iterative code review when the user asks for a "review loop".
 metadata:
-  requires: "a route to OpenAI's GPT Sol: T3 Code's delegate_task, or a native Sol subagent"
+  requires: "T3 Code's delegate_task or a native subagent that can run the selected reviewer (Claude Opus or GPT Sol)"
 ---
 
-# sol-loop
+# review-loop
 
-This is a workflow for making your code changes more correct before (or
-sometimes after) filing a pull request. tl;dr - use OpenAI's GPT Sol to review
-your code in a loop.
-
-Make the most minimal possible changes to appease the Sol reviewers. Be careful
-of scope creep and don't be scared to push back.
+Review code changes in a loop before or after filing a pull request.
+Keep fixes minimal, watch for scope creep, and push back on findings
+when the evidence warrants it.
 
 ## Budget
 
@@ -23,7 +20,7 @@ of scope creep and don't be scared to push back.
   the user asks.
 - Stop early if a round returns only nits. Declined nits and comment,
   doc, or format-only fixes need no new round.
-- One reviewer only. Sol must not start subagents or reviewers.
+- One reviewer only. The reviewer must not start subagents or reviewers.
 - Keep a ledger: id, severity, outcome, usage if returned. Never guess it.
 
 ## 1. Scope
@@ -45,19 +42,27 @@ Use one diff command all rounds. State intent and out-of-scope in 1-2
 sentences. Run covering checks. Do not send code this change breaks. Note
 missing or pre-failing checks in the brief.
 
-## 2. Start Sol
+## 2. Choose and start the reviewer
 
-In T3, call `orchestrator_capabilities`. Pick the latest Sol unless the user
-named a version. Do not hardcode an ID. Record provider, model, and effort
-only if exposed. Use `delegate_task` every round (`role: "review"`,
+Choose the reviewer based on the model driving the implementation.
+
+- For an OpenAI model such as Astra, use the latest available Claude Opus.
+- Otherwise, use the latest available OpenAI GPT Sol.
+
+Honor an explicit reviewer or version request. Resolve the model at runtime
+and use it throughout the loop. Do not hardcode an ID.
+
+In T3, call `orchestrator_capabilities` to find the reviewer. Record the
+provider, model, and effort only if exposed.
+Use `delegate_task` every round (`role: "review"`,
 `mode: "async"`). Save `taskId`. New `clientRequestId` per round.
 `childThreadId` is storage, not the next target. Do not use
 `t3_thread_send`, `create_threads`, or `t3_thread_launch` for review.
 
 If T3 tools are not listed, try one direct capability call. Outside T3, use
-a native Sol subagent and keep its ID. In Claude Code, use a custom subagent
-only if it is set up to run Sol. If no route runs Sol, report the blocker. Do
-not substitute a model.
+a native subagent running the selected model and keep its ID. In Claude Code,
+use a custom subagent only if configured for that model. If no route runs
+the selected model, report the blocker without substituting another model.
 
 Do not edit scoped files while review runs. Wait for the notice. Do not
 poll or start a second reviewer. Timeout, error, or no reply is not
@@ -99,18 +104,18 @@ Start one only if budget remains and a blocker or should is open, behavior code
 changed, or approval does not cover the current behavior diff. Use a fresh
 `delegate_task` in T3, or follow up the saved native ID. Send the round 1 brief,
 the ledger (`fixed:` / `disagree:` / `declined:` + evidence), the same base
-diff, and the change since last round. Tell Sol: open ids and changed code only.
-Mark each old id `resolved` or `still open: <reason>`.
+diff, and the change since last round. Tell the reviewer to check only open ids
+and changed code and mark each old id `resolved` or `still open: <reason>`.
 
 ## 5. Shape pass
 
-Once Sol approves, run the $shape-fix skill on the change. Judge it against the intent and
-out-of-scope from step 1. Sol reviews fixes round by round; shape-fix reads
+Once the reviewer approves, run the $shape-fix skill on the change. Judge it against the intent and
+out-of-scope from step 1. The reviewer checks individual fixes. Shape-fix reads
 the end state as a whole.
 
 If shape-fix changed anything, run at least one more round on the shaped
 diff, even past the budget. Send the ledger, the shape-fix report, and the
-change since Sol's approval. Continue under step 4 until Sol approves the
+change since approval. Continue under step 4 until the reviewer approves the
 shaped diff, with at most two rounds past the budget. Do not run shape-fix
 again. If it changed nothing, go to step 6.
 
@@ -128,9 +133,9 @@ Do not push during the loop. Push after agreement only if the user asked
 to push, ship, or update the PR. If you push to a PR, add above the model
 blurb:
 
-`Reviewed with sol-loop: <N> rounds with <model>. Sol verdict: approved`.
+`Reviewed with review-loop: <N> rounds with <model>. Verdict: approved`.
 
 Add `on <effort>` only if verified.
 
-Report: rounds, model, what Sol changed, diff size before/after, fixed and
+Report: rounds, model, what changed after review, diff size before/after, fixed and
 declined findings with reasons, usage if exposed (else say not), pushed or not.

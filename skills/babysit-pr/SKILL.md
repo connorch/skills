@@ -26,7 +26,7 @@ a check fails, the required checks pass, someone comments or reviews, or the
 branch conflicts.
 
 - **Only the thread that owns the PR watches it.** If you are a delegated
-  child task (a reviewer, a Sol round, any `delegate_task` child), never call
+  child task (a reviewer or any `delegate_task` child), never call
   `watch_pull_request`. The parent owns the PR. Do not watch PRs you are not
   working on.
 - **A wake is news, not a merge decision.** Check the merge gate yourself.
@@ -118,7 +118,7 @@ A round is one push of review or CI fixes. After every third round, run the
 $shape-fix skill before the next push.
 
 Before you call the PR ready or merge it, run the $shape-fix skill if any fix
-commits landed since the last shape pass, including the $sol-loop skill's. If
+commits landed since the last shape pass, including the $review-loop skill's. If
 it changed anything, push and keep babysitting.
 
 List the follow-ups shape-fix reports in your final report.

@@ -33,7 +33,9 @@ as shown in his video "These 3 skills changed my life". MIT; see
 `tstack/LICENSE`. `babysit-pr`, `file-pr`, `full-send`, `full-stop`,
 `leaving-pr-comments`, `modernize`, and `sol-loop` were copied into `skills/`
 from this commit, with skill references rewritten to `$skill` and `requires`
-metadata added. `babysit-pr` also keeps the old version's `$file-pr` and
+metadata added. The local copy of `sol-loop` is now `review-loop` and
+selects the reviewer based on the implementing model.
+`babysit-pr` also keeps the old version's `$file-pr` and
 `$vaut-file-hosting` pointers, and its `pr-wait` gates on Codex and
 CodeRabbit reviews too.
 `council` and `takeover` are not used.
