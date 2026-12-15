@@ -25,7 +25,7 @@ You **prune**: the page shows only options Connor is still likely to choose. Eac
 
 - A **pick** ("I like 2C") narrows the surface: delete its other options and add new variants of the pick (2D, 2E). The surface stays Open.
 - Prune any other option Connor's feedback rules out, named or not.
-- A **lock** takes Connor's explicit confirmation: "lock in", or a yes to a question that proposed the lock. On a lock, the surface keeps only the locked option and turns Decided, and it gets no new variants.
+- A **lock** takes Connor's explicit confirmation, such as "lock in 2C". On a lock, the surface keeps only the locked option and turns Decided, and it gets no new variants.
 
 ## Variance
 
@@ -56,9 +56,9 @@ The `dark` class on `<html>` picks the mode; set it to the app's default.
 
 ## Page
 
-- **Decisions table** at the top, grouped by surface. One row per question: id (`Q1`, `Q2`, ...), a short summary (the locked option, once Decided), and status Decided or Open.
+- **Decisions table** at the top. One row per surface: its label, its state (the locked option once Decided, otherwise the options still on the page), and status Decided or Open.
 - **One `<details>` per surface.** On page load, only the surface under discussion this round is expanded: it alone carries `open`, and every other surface loads collapsed.
-- **Surface tags** mirror the table: a surface reads Decided exactly when every question in it is Decided. Change the table and the tags in the same edit.
+- **Surface tags** mirror the table: a surface reads Decided exactly when it is locked. Change the table and the tags in the same edit.
 - **Options** are real styled mocks, side by side within their surface.
 - **Images and screenshots** are `<img>` elements, so the lightbox opens them full screen.
 - **Realistic states.** Mock the real current setup (only the devices that exist today, real names, real counts), plus a fully loaded case where it shows how the design scales. Copy uses the app's real wording and the terms in its `CONTEXT.md`, if one exists.
