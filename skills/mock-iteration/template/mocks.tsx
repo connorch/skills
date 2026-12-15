@@ -1,7 +1,9 @@
 // This session's surfaces, options, and frames. Import the app's components
 // (`~/components/...`) to reuse them as they are; copy one into this folder to
 // change it. Wrap the page in whatever providers those components need.
-import { MockPage, type Session, Tap } from "./kit";
+import { freezeClock, MockPage, type Session, Tap } from "./kit";
+
+freezeClock("2026-12-15T22:40");
 
 const session = {
   title: "Device setup",

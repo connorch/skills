@@ -60,12 +60,13 @@
 .mk-frames {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 16px;
 }
+/* A frame and the arrow after it, so an arrow never wraps onto a line alone. */
 .mk-step {
   display: flex;
-  align-items: center;
+  align-self: stretch;
   gap: 16px;
   min-width: 0;
 }
@@ -84,7 +85,12 @@
   position: relative;
   contain: layout paint;
 }
+/* A device screen's edge, so a dark screen stays visible on a dark page. */
+.mk-screen {
+  outline: 1px solid var(--mk-border);
+}
 .mk-arrow {
+  align-self: center;
   color: var(--mk-muted);
 }
 .mk-tap {
@@ -96,10 +102,10 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 44px;
-  height: 44px;
+  width: calc(44px / var(--mk-zoom, 1));
+  height: calc(44px / var(--mk-zoom, 1));
   translate: -50% -50%;
-  border: 2px solid #38bdf8;
+  border: calc(2px / var(--mk-zoom, 1)) solid #38bdf8;
   border-radius: 50%;
   background: rgb(56 189 248 / 0.25);
   pointer-events: none;

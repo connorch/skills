@@ -39,8 +39,9 @@ export type Session = {
 
 type Size = readonly [width: number, height: number];
 
-// Device screens show at most this wide on the page; full screen shows them whole.
-const SCREEN_MAX_WIDTH = 420;
+// Device screens show at most this big on the page, so a Panel and a phone sit
+// together at similar heights; full screen shows them whole.
+const SCREEN_MAX = [420, 520] as const;
 
 export function MockPage({ title, focus, surfaces }: Session) {
   const [open, setOpen] = useState(() => new Set([focus]));
@@ -131,8 +132,20 @@ function Tag({ decided }: { decided: boolean }) {
 }
 
 /** Marks where a step's tap lands: wrap the tapped element. */
-export function Tap({ children }: { children: ReactNode }) {
-  return <div className="mk-tap">{children}</div>;
+export function Tap({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={className ? `mk-tap ${className}` : "mk-tap"}>{children}</div>;
+}
+
+/**
+ * Stops the clock at one moment, so components that read the time render it and
+ * import as they are. Call it once, at the top of mocks.tsx.
+ */
+export function freezeClock(at: string) {
+  const now = new Date(at).getTime();
+  Date.now = () => now;
+  globalThis.Date = new Proxy(Date, {
+    construct: (RealDate, args) => Reflect.construct(RealDate, args.length ? args : [now]),
+  });
 }
 
 // One picture of an option, with its arrow kept beside it. A click opens it full screen.
@@ -148,11 +161,9 @@ function FrameView({
   onExpand: (size: Size) => void;
 }) {
   const canvas = useRef<HTMLDivElement>(null);
-  const style = frame.size && {
-    width: frame.size[0],
-    height: frame.size[1],
-    zoom: Math.min(1, SCREEN_MAX_WIDTH / frame.size[0]),
-  };
+  const zoom = frame.size && Math.min(1, SCREEN_MAX[0] / frame.size[0], SCREEN_MAX[1] / frame.size[1]);
+  // --mk-zoom keeps the Tap marker a constant size on the page.
+  const style = frame.size && { width: frame.size[0], height: frame.size[1], zoom, "--mk-zoom": zoom };
   return (
     <div className="mk-step">
       <figure
@@ -160,7 +171,7 @@ function FrameView({
         onClick={() => onExpand(frame.size ?? [canvas.current!.offsetWidth, canvas.current!.offsetHeight])}
       >
         {caption && <figcaption>{caption}</figcaption>}
-        <div ref={canvas} className="mk-canvas" inert style={style}>
+        <div ref={canvas} className={frame.size ? "mk-canvas mk-screen" : "mk-canvas"} inert style={style}>
           {frame.node}
         </div>
       </figure>
@@ -181,7 +192,11 @@ function FullScreen({ frame, size: [width, height], onClose }: { frame: Frame; s
   const scale = Math.min(4, (innerWidth * 0.95) / width, (innerHeight * 0.95) / height);
   return (
     <div className="mk-fullscreen" onClick={onClose}>
-      <div className="mk-canvas" inert style={{ width, height, flex: "none", transform: `scale(${scale})` }}>
+      <div
+        className={frame.size ? "mk-canvas mk-screen" : "mk-canvas"}
+        inert
+        style={{ width, height, flex: "none", transform: `scale(${scale})` }}
+      >
         {frame.node}
       </div>
     </div>

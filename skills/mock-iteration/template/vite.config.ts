@@ -38,28 +38,32 @@ const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&
 function inlineIntoHtml() {
   return {
     name: "inline-into-html",
-    enforce: "post" as const,
-    generateBundle(_: unknown, bundle: Bundle) {
-      const html = bundle["index.html"];
-      if (html?.type !== "asset") return;
-      let page = String(html.source);
-      for (const [name, file] of Object.entries(bundle)) {
-        const ref = escapeRegExp(name);
-        if (file.type === "chunk") {
-          const code = file.code.replaceAll("</script", "<\\/script");
-          page = page.replace(
-            new RegExp(`<script[^>]*src="[^"]*${ref}"[^>]*></script>`),
-            () => `<script type="module">${code}</script>`,
-          );
-        } else if (name.endsWith(".css")) {
-          page = page.replace(
-            new RegExp(`<link[^>]*href="[^"]*${ref}"[^>]*>`),
-            () => `<style>${String(file.source)}</style>`,
-          );
-        } else continue;
-        delete bundle[name];
-      }
-      html.source = page;
+    // After every other plugin's generateBundle, so Vite has already filled in
+    // its placeholders (such as __VITE_PRELOAD__) when the code is inlined.
+    generateBundle: {
+      order: "post" as const,
+      handler(_: unknown, bundle: Bundle) {
+        const html = bundle["index.html"];
+        if (html?.type !== "asset") return;
+        let page = String(html.source);
+        for (const [name, file] of Object.entries(bundle)) {
+          const ref = escapeRegExp(name);
+          if (file.type === "chunk") {
+            const code = file.code.replaceAll("</script", "<\\/script");
+            page = page.replace(
+              new RegExp(`<script[^>]*src="[^"]*${ref}"[^>]*></script>`),
+              () => `<script type="module">${code}</script>`,
+            );
+          } else if (name.endsWith(".css")) {
+            page = page.replace(
+              new RegExp(`<link[^>]*href="[^"]*${ref}"[^>]*>`),
+              () => `<style>${String(file.source)}</style>`,
+            );
+          } else continue;
+          delete bundle[name];
+        }
+        html.source = page;
+      },
     },
   };
 }
