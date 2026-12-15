@@ -39,8 +39,11 @@ Surfaces are numbered and options take their surface's number plus a letter, so 
 
 - Surface header: `Surface 2: Device modal`
 - Option header: `Option 2C - bottom drawer`
+- Frame caption: `2C.1 Step 1: tap a Room`, or `2C.3 Loading`
 
-Labels are **permanent**: each names one surface or option for the whole session, and a removed one's label is retired, never reused. New surfaces take the next unused number; new options take the next unused letter in their surface (after 2A to 2C, the next are 2D and 2E; after Z, AA).
+Surface and option labels are **permanent**: each names one surface or option for the whole session, and a removed one's label is retired, never reused. New surfaces take the next unused number; new options take the next unused letter in their surface (after 2A to 2C, the next are 2D and 2E; after Z, AA). Editing an option keeps its label: a fixed frame or an added step is still 2C, and a new letter is for a real variant.
+
+An option shown in more than one picture holds **frames**: the steps of a flow, the states of its design (a button's default, loading, and disabled looks), or both. Frames are numbered after their option's label in display order (`2C.1`, `2C.2`), so Connor can point at one in feedback; picks and locks name options, never frames. Steps in order have `→` between them; states have none, and their caption names the state. Frame numbers follow the current page: when frames are added or removed, the reply says which moved (the old 2C.2 is now 2C.3).
 
 ## Theme
 
@@ -59,8 +62,8 @@ The `dark` class on `<html>` picks the mode; set it to the app's default.
 - **Decisions table** at the top. One row per surface: its label, its state (the locked option once Decided, otherwise the options still on the page), and status Decided or Open.
 - **One `<details>` per surface.** On page load, only the surface under discussion this round is expanded: it alone carries `open`, and every other surface loads collapsed.
 - **Surface tags** mirror the table: a surface reads Decided exactly when it is locked. Change the table and the tags in the same edit.
-- **Options** are real styled mocks, side by side within their surface.
-- **Images and screenshots** are `<img>` elements, so the lightbox opens them full screen.
+- **Options** are real styled mocks, side by side within their surface. Each picture of an option is a `<figure data-frame>`; its frames wrap like the rest of the page.
+- **Full screen.** Clicking a frame or image opens it full screen, scaled with a CSS transform so its layout is unchanged.
 - **Realistic states.** Mock the real current setup (only the devices that exist today, real names, real counts), plus a fully loaded case where it shows how the design scales. Copy uses the app's real wording and the terms in its `CONTEXT.md`, if one exists.
 - **Style.** Information-dense, minimal copy. Plain sections on hairline dividers, with headers sitting directly on their content: no decorative cards or pills, no subtitle lines. Hyphens for every dash. Static visuals only: no pulse, shimmer, or spinners.
 

@@ -68,29 +68,42 @@
 <details class="border-t">
   <summary class="cursor-pointer py-2 text-base font-semibold select-none">Surface 1: Status indicator <span data-tag="decided">Decided</span></summary>
   <div class="flex flex-wrap gap-4 pb-4">
-    <section class="min-w-0 flex-[1_1_320px]"><h3 class="mb-1.5 text-xs font-semibold">Option 1B - header, right</h3><!-- mock --></section>
+    <section class="min-w-0 flex-[1_1_320px]"><h3 class="mb-1.5 text-xs font-semibold">Option 1B - header, right</h3><figure data-frame><!-- mock --></figure></section>
   </div>
 </details>
 
 <details class="border-t" open>
   <summary class="cursor-pointer py-2 text-base font-semibold select-none">Surface 2: Device modal <span data-tag="open">Open</span></summary>
   <div class="flex flex-wrap gap-4 pb-4">
-    <section class="min-w-0 flex-[1_1_320px]"><h3 class="mb-1.5 text-xs font-semibold">Option 2A - full-screen modal</h3><!-- mock --></section>
-    <section class="min-w-0 flex-[1_1_320px]"><h3 class="mb-1.5 text-xs font-semibold">Option 2B - bottom drawer</h3><!-- mock --></section>
-    <section class="min-w-0 flex-[1_1_320px]"><h3 class="mb-1.5 text-xs font-semibold">Option 2C - inline panel</h3><!-- mock --></section>
+    <section class="min-w-0 flex-[1_1_320px]"><h3 class="mb-1.5 text-xs font-semibold">Option 2A - full-screen modal</h3><figure data-frame><!-- mock --></figure></section>
+    <!-- A flow: frames in order, with an arrow between steps. -->
+    <section class="min-w-0 flex-[1_1_320px]"><h3 class="mb-1.5 text-xs font-semibold">Option 2B - bottom drawer</h3>
+      <div class="flex flex-wrap items-center gap-3">
+        <figure data-frame><figcaption>2B.1 Step 1: tap Add device</figcaption><!-- mock --></figure>
+        <span aria-hidden="true">→</span>
+        <figure data-frame><figcaption>2B.2 Step 2: the drawer opens</figcaption><!-- mock --></figure>
+      </div>
+    </section>
+    <!-- States: unordered frames, no arrows; each caption names its state. -->
+    <section class="min-w-0 flex-[1_1_320px]"><h3 class="mb-1.5 text-xs font-semibold">Option 2C - inline panel</h3>
+      <div class="flex flex-wrap items-start gap-3">
+        <figure data-frame><figcaption>2C.1 Default</figcaption><!-- mock --></figure>
+        <figure data-frame><figcaption>2C.2 Loading</figcaption><!-- mock --></figure>
+      </div>
+    </section>
   </div>
 </details>
 
-<div id="lightbox" hidden class="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/90">
-  <img alt="" class="max-h-[96vh] max-w-[96vw]">
-</div>
+<div id="lightbox" hidden class="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center overflow-hidden bg-black/90"></div>
 
 <style type="text/tailwindcss">
   /* Page chrome, kept out of the theme block so swapping the theme leaves it intact. */
   [data-tag] { @apply ml-2 text-[11px] font-bold tracking-wide uppercase; }
   [data-tag="decided"] { @apply text-emerald-500; }
   [data-tag="open"] { @apply text-amber-500; }
-  details img { @apply max-w-full cursor-zoom-in; }
+  details img { @apply max-w-full; }
+  [data-frame], details img { @apply cursor-zoom-in; }
+  figcaption { @apply mb-1 text-xs text-muted-foreground; }
 </style>
 
 <script>
@@ -104,19 +117,23 @@
     });
   });
 
-  // Clicking any image opens it full screen; a click or Escape closes it.
+  // Clicking a frame (or an image outside one) opens a copy full screen. The copy
+  // keeps the original's rendered size and is scaled with a CSS transform, so its
+  // layout never reflows. A click or Escape closes it.
   const lightbox = document.getElementById("lightbox");
-  const big = lightbox.querySelector("img");
   document.addEventListener("click", (event) => {
-    if (!lightbox.hidden) { lightbox.hidden = true; return; }
-    const img = event.target.closest("img");
-    if (!img) return;
-    big.src = img.currentSrc || img.src;
-    big.alt = img.alt;
+    if (!lightbox.hidden) { lightbox.hidden = true; lightbox.replaceChildren(); return; }
+    const target = event.target.closest("[data-frame]") ?? event.target.closest("details img");
+    if (!target || event.target.closest("summary")) return;
+    const { width, height } = target.getBoundingClientRect();
+    const copy = target.cloneNode(true);
+    const scale = Math.min((innerWidth * 0.95) / width, (innerHeight * 0.95) / height);
+    Object.assign(copy.style, { width: `${width}px`, height: `${height}px`, flex: "none", margin: "0", transform: `scale(${scale})` });
+    lightbox.replaceChildren(copy);
     lightbox.hidden = false;
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") lightbox.hidden = true;
+    if (event.key === "Escape") { lightbox.hidden = true; lightbox.replaceChildren(); }
   });
 </script>
 </body>
