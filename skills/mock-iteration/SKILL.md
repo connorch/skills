@@ -7,7 +7,7 @@ metadata:
 
 # Mock Iteration
 
-A design session runs on one **living page**: a single HTML file that holds every open option and every decision, published privately to files.vaut.dev and republished in place each **round**.
+A design session runs on one **living page**: a single HTML file that holds every open option and every decision, privately published with the $vaut-file-hosting skill and republished in place each **round**.
 
 The page mocks one or more **surfaces**: each a thing being designed (an activity page, a device modal, a status indicator) that ends in one chosen option. Each surface holds **options**: whole, alternative takes on that surface. When a surface hides two independent choices, split it into two surfaces.
 
