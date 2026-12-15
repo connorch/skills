@@ -28,7 +28,7 @@ skills add connorch/skills --skill babysit-pr
 skills add connorch/skills --skill merge-risk
 skills add connorch/skills --skill file-pr
 skills add connorch/skills --skill leaving-pr-comments
-skills add connorch/skills --skill sol-loop
+skills add connorch/skills --skill review-loop
 skills add connorch/skills --skill full-send
 skills add connorch/skills --skill full-stop
 skills add connorch/skills --skill modernize
@@ -51,7 +51,7 @@ skills add connorch/skills --skill improve
 You can also install multiple specific skills in one command:
 
 ```sh
-skills add connorch/skills --skill qa-ux-plan qa-ux-verify codex-review codex-implementation claude-code-subagent shape-check shape-fix pull-upstream babysit-pr merge-risk file-pr leaving-pr-comments sol-loop full-send full-stop modernize handoff grill-with-docs grilling domain-modeling html-communication mock-iteration vaut-file-hosting fleet-exec jev mac-vm bambu-print t3-browser motion-explainer improve
+skills add connorch/skills --skill qa-ux-plan qa-ux-verify codex-review codex-implementation claude-code-subagent shape-check shape-fix pull-upstream babysit-pr merge-risk file-pr leaving-pr-comments review-loop full-send full-stop modernize handoff grill-with-docs grilling domain-modeling html-communication mock-iteration vaut-file-hosting fleet-exec jev mac-vm bambu-print t3-browser motion-explainer improve
 ```
 
 ## Shipping to your machines
@@ -147,8 +147,8 @@ These skills help you plan, verify, write, refactor, and fix code.
 - **babysit-pr** - Monitor a pull request through review and CI with one watcher (T3 Code's `watch_pull_request`, or the bundled `pr-wait` script), verifying bot findings, fixing real failures, and dismissing false positives with reasons. From Theo Browne's [tstack](https://github.com/t3dotgg/tstack) (MIT, see `vendor/tstack/LICENSE`).
 - **file-pr** - File a concise PR whose title explains why the change matters and whose description leads with the problem. From Theo Browne's [tstack](https://github.com/t3dotgg/tstack) (MIT, see `vendor/tstack/LICENSE`).
 - **leaving-pr-comments** - Format every GitHub comment an agent posts on the user's behalf, with an attribution note and a direct reply. From Theo Browne's [tstack](https://github.com/t3dotgg/tstack) (MIT, see `vendor/tstack/LICENSE`).
-- **sol-loop** - Have OpenAI's GPT Sol review the change in a loop (3 rounds, up to 5 for high-risk findings) while keeping the diff minimal. Triggered by "sol loop". From Theo Browne's [tstack](https://github.com/t3dotgg/tstack) (MIT, see `vendor/tstack/LICENSE`).
-- **full-send** - Take work unattended from its current state to a merged PR: prove the change, sol-loop it, file, babysit, rate its merge risk (with an explainer video at Moderate or higher), and merge once the merge gate passes. Triggered by "full send". From Theo Browne's [tstack](https://github.com/t3dotgg/tstack) (MIT, see `vendor/tstack/LICENSE`).
+- **review-loop** - Run up to 3 review rounds (5 for high-risk findings) while keeping the diff minimal. Use the latest Claude Opus when an OpenAI model drives implementation, otherwise the latest GPT Sol. Triggered by "review loop". From Theo Browne's [tstack](https://github.com/t3dotgg/tstack) (MIT, see `vendor/tstack/LICENSE`).
+- **full-send** - Take work unattended from its current state to a merged PR: prove the change, run review-loop, file, babysit, rate its merge risk (with an explainer video at Moderate or higher), and merge once the merge gate passes. Triggered by "full send". From Theo Browne's [tstack](https://github.com/t3dotgg/tstack) (MIT, see `vendor/tstack/LICENSE`).
 - **full-stop** - The full-send workflow, stopping with the PR ready for the user to merge. Never merges. Triggered by "full stop". From Theo Browne's [tstack](https://github.com/t3dotgg/tstack) (MIT, see `vendor/tstack/LICENSE`).
 - **modernize** - Bring an old PR up to date: check whether its idea still belongs, then recommend MODERNIZE, REWORK, or CLOSE, rebasing only for MODERNIZE. From Theo Browne's [tstack](https://github.com/t3dotgg/tstack) (MIT, see `vendor/tstack/LICENSE`).
 - **improve** - Audit a codebase as a read-only advisor and write prioritized, self-contained implementation plans under `plans/` for other agents to execute. Adapted from [shadcn/improve](https://github.com/shadcn/improve) (MIT, see `skills/improve/LICENSE.md`).
@@ -199,4 +199,4 @@ rename `SKILL.archived.md` to `SKILL.md`.
 - **sb-ingest** - Archived because it is no longer part of the live skill set.
 - **sb-ingest-superwhisper-meeting** - Archived because it is no longer part of the live skill set.
 - **qa-ux-fix-loop** - Archived because it is no longer part of the live skill set.
-- **implement-and-review** - Archived; replaced by full-send and full-stop, with shape-fix passes now in sol-loop and babysit-pr.
+- **implement-and-review** - Archived; replaced by full-send and full-stop, with shape-fix passes now in review-loop and babysit-pr.
