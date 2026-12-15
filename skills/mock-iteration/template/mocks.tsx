@@ -3,6 +3,7 @@
 // change it. Wrap the page in whatever providers those components need.
 import { freezeClock, MockPage, type Session, Tap } from "./kit";
 
+// The moment every clock on the page shows.
 freezeClock("2026-12-15T22:40");
 
 const session = {

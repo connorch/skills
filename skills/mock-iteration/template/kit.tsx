@@ -1,7 +1,7 @@
 // The living page's structure. A session describes its surfaces as data, and
 // the kit derives the rest: frame labels (2C.1), arrows between steps, the
 // Decisions table, each surface's Decided/Open tag, and full screen.
-import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
 export type Frame = {
   node: ReactNode;
@@ -10,8 +10,8 @@ export type Frame = {
   /** A step in an ordered flow. Consecutive steps get an arrow between them. */
   step?: boolean;
   /** A device screen of this size, such as [1280, 800] or [390, 844]. Fixed and
-   * absolute children stay inside it; viewport units and breakpoints still
-   * follow the browser window. */
+   * absolute children stay inside it, and viewport-height classes fill it; other
+   * viewport units and breakpoints follow the browser window. */
   size?: Size;
 };
 
@@ -38,6 +38,9 @@ export type Session = {
 };
 
 type Size = readonly [width: number, height: number];
+
+/** Inline styles that also set the kit's CSS variables (--mk-*). */
+type Style = CSSProperties & Record<`--mk-${string}`, string | number>;
 
 // Device screens show at most this big on the page, so a Panel and a phone sit
 // together at similar heights; full screen shows them whole.
@@ -137,8 +140,10 @@ export function Tap({ children, className }: { children: ReactNode; className?: 
 }
 
 /**
- * Stops the clock at one moment, so components that read the time render it and
- * import as they are. Call it once, at the top of mocks.tsx.
+ * Stops the clock at one moment, so components that read the time while they
+ * render (`Date.now()`, `new Date()`) show it and import as they are. Call it
+ * once, at the top of mocks.tsx; a module that reads the time as it loads runs
+ * before it.
  */
 export function freezeClock(at: string) {
   const now = new Date(at).getTime();
@@ -161,9 +166,8 @@ function FrameView({
   onExpand: (size: Size) => void;
 }) {
   const canvas = useRef<HTMLDivElement>(null);
-  const zoom = frame.size && Math.min(1, SCREEN_MAX[0] / frame.size[0], SCREEN_MAX[1] / frame.size[1]);
-  // --mk-zoom keeps the Tap marker a constant size on the page.
-  const style = frame.size && { width: frame.size[0], height: frame.size[1], zoom, "--mk-zoom": zoom };
+  const style =
+    frame.size && screenStyle(frame.size, Math.min(1, SCREEN_MAX[0] / frame.size[0], SCREEN_MAX[1] / frame.size[1]));
   return (
     <div className="mk-step">
       <figure
@@ -178,6 +182,13 @@ function FrameView({
       {arrow && <span className="mk-arrow">→</span>}
     </div>
   );
+}
+
+// A frame's box at its own size, shrunk by `zoom`. --mk-zoom keeps the Tap marker
+// a constant size, and --mk-screen-h is the height viewport-height classes take
+// inside a screen (kit.css).
+function screenStyle([width, height]: Size, zoom = 1): Style {
+  return { width, height, zoom, "--mk-zoom": zoom, "--mk-screen-h": `${height}px` };
 }
 
 // Renders the frame again at its own size, scaled with a transform to fit the
@@ -195,7 +206,7 @@ function FullScreen({ frame, size: [width, height], onClose }: { frame: Frame; s
       <div
         className={frame.size ? "mk-canvas mk-screen" : "mk-canvas"}
         inert
-        style={{ width, height, flex: "none", transform: `scale(${scale})` }}
+        style={{ ...screenStyle([width, height]), flex: "none", transform: `scale(${scale})` }}
       >
         {frame.node}
       </div>

@@ -91,10 +91,10 @@
 }
 /* Inside a device screen, viewport-height classes fill the screen, not the window. */
 .mk-screen :is(.h-screen, .h-dvh, .h-svh, .h-lvh) {
-  height: 100%;
+  height: var(--mk-screen-h);
 }
 .mk-screen :is(.min-h-screen, .min-h-dvh, .min-h-svh, .min-h-lvh) {
-  min-height: 100%;
+  min-height: var(--mk-screen-h);
 }
 .mk-arrow {
   align-self: center;

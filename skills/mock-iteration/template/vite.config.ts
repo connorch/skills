@@ -1,7 +1,8 @@
 // Builds this mock session into one self-contained dist/index.html, using the
 // app's own Vite, React, and Tailwind. Run it from the app package:
 //   pnpm exec vite build --config .context/mocks/<session>/vite.config.ts
-// (vp in place of vite when the app's build script uses vp).
+// (vp in place of vite when the app's build script uses vp). Needs Vite 8 or
+// later, whose Rolldown bundler keeps lazy imports in the one script.
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";

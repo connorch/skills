@@ -47,7 +47,7 @@ An option shown in more than one picture holds **frames**: the steps of a flow, 
 
 ## Mock app
 
-Each session is a small Vite app inside the app package (the one holding its React components and Tailwind stylesheet), at `<app>/.context/mocks/<session>/`. It builds into one self-contained HTML file with the app's real components, theme, fonts, and icons inlined, so the page looks like the app and a locked option's code carries straight into implementation.
+Each session is a small Vite app (Vite 8 or later) inside the app package (the one holding its React components and Tailwind stylesheet), at `<app>/.context/mocks/<session>/`. It builds into one self-contained HTML file with the app's real components, theme, fonts, and icons inlined, so the page looks like the app and a locked option's code carries straight into implementation.
 
 Set a session up once:
 
@@ -58,9 +58,9 @@ Each round, from the app package, with its package manager:
 
 1. Typecheck: `pnpm exec tsc -p .context/mocks/<session>`.
 2. Build with the Vite CLI the app's `build` script uses: `pnpm exec vite build --config .context/mocks/<session>/vite.config.ts`, or `pnpm exec vp build --config ...` in a Vite+ repo. The page is the session's `dist/index.html`.
-3. Serve `dist/` (`python3 -m http.server -d .context/mocks/<session>/dist`), open the page in a browser, and confirm the focus surface renders with no console errors.
+3. Serve the page under vaut's sandbox with `node .context/mocks/<session>/serve.mjs`, open the URL it prints, and confirm the focus surface renders with no console errors.
 
-**Import to reuse, copy to change.** Import the app's components as they are, with mock data through their props. To change a component, copy it into the session folder and change the copy; the app's own files stay untouched until Connor locks a direction. Wrap the page in whatever providers the components need (a fresh `QueryClient`, say) inside `mocks.tsx`. `mocks.tsx` freezes the clock (`freezeClock`) at a moment you choose, so components that read the time import as they are. Copy as a **still** a component that fetches, streams, draws WebGL, or portals out of its frame (a dialog, drawer, or popover): the copy renders one moment of it in place.
+**Import to reuse, copy to change.** Import the app's components as they are, with mock data through their props. To change a component, copy it into the session folder and change the copy; the app's own files stay untouched until Connor locks a direction. Wrap the page in whatever providers the components need (a fresh `QueryClient`, say) inside `mocks.tsx`. `mocks.tsx` freezes the clock (`freezeClock`) at a moment you choose, so components that read the time import as they are. Copy as a **still** a component that fetches, streams, draws WebGL, uses browser storage (which throws in vaut's sandbox), or portals out of its frame (a dialog, drawer, or popover): the copy renders one moment of it in place.
 
 `mocks.tsx` describes the session as data (`Session`, in `kit.tsx`): its `focus` surface, and each surface's options, frames, and `locked` option. The kit renders the rest: the Decisions table, one collapsible section per surface with only `focus` expanded on load, Cmd-click (Ctrl-click) on a header to expand or collapse every section, Decided/Open tags derived from `locked`, frame labels and step arrows, and full screen on a click (the frame rendered again at its own size and scaled, so its layout never changes). Frames are inert pictures; show each state as its own frame, and wrap the element a step taps in `<Tap>` to mark it (its `className` sizes the wrapper, such as `flex-1`).
 
