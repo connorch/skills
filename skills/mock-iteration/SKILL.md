@@ -58,13 +58,13 @@ Each round, from the app package, with its package manager:
 
 1. Typecheck: `pnpm exec tsc -p .context/mocks/<session>`.
 2. Build with the Vite CLI the app's `build` script uses: `pnpm exec vite build --config .context/mocks/<session>/vite.config.ts`, or `pnpm exec vp build --config ...` in a Vite+ repo. The page is the session's `dist/index.html`.
-3. Open the page in a browser (`file://`, or any static server) and confirm the focus surface renders with no console errors.
+3. Serve `dist/` (`python3 -m http.server -d .context/mocks/<session>/dist`), open the page in a browser, and confirm the focus surface renders with no console errors.
 
-**Import to reuse, copy to change.** Import the app's components as they are, with mock data through their props. To change a component, copy it into the session folder and change the copy; the app's own files stay untouched until Connor locks a direction. Wrap the page in whatever providers the components need (a fresh `QueryClient`, say) inside `mocks.tsx`. Freeze the clock with `freezeClock("2026-12-15T22:40")` at the top of `mocks.tsx`, so components that read the time import as they are. Copy as a **still** a component that fetches, streams, draws WebGL, or portals out of its frame (a dialog, drawer, or popover): the copy renders one moment of it in place.
+**Import to reuse, copy to change.** Import the app's components as they are, with mock data through their props. To change a component, copy it into the session folder and change the copy; the app's own files stay untouched until Connor locks a direction. Wrap the page in whatever providers the components need (a fresh `QueryClient`, say) inside `mocks.tsx`. `mocks.tsx` freezes the clock (`freezeClock`) at a moment you choose, so components that read the time import as they are. Copy as a **still** a component that fetches, streams, draws WebGL, or portals out of its frame (a dialog, drawer, or popover): the copy renders one moment of it in place.
 
 `mocks.tsx` describes the session as data (`Session`, in `kit.tsx`): its `focus` surface, and each surface's options, frames, and `locked` option. The kit renders the rest: the Decisions table, one collapsible section per surface with only `focus` expanded on load, Cmd-click (Ctrl-click) on a header to expand or collapse every section, Decided/Open tags derived from `locked`, frame labels and step arrows, and full screen on a click (the frame rendered again at its own size and scaled, so its layout never changes). Frames are inert pictures; show each state as its own frame, and wrap the element a step taps in `<Tap>` to mark it (its `className` sizes the wrapper, such as `flex-1`).
 
-A whole screen goes in a frame with the device's `size`, such as `[1280, 800]` or `[390, 844]`. Its fixed and absolute children stay inside the frame, but viewport units and breakpoints (`h-screen`, `md:`) follow the browser window, so size a copied screen to its frame (`h-full`).
+A whole screen goes in a frame with the device's `size`, such as `[1280, 800]` or `[390, 844]`. Its fixed and absolute children stay inside the frame, and its viewport-height classes (`h-screen`, `h-dvh`, and their `min-h-` forms) fill it. Other viewport units and breakpoints (`100vh`, `md:`) follow the browser window, so a screen that needs them is copied and sized to its frame (`h-full`).
 
 ## Content
 
@@ -78,6 +78,6 @@ Connor has given standing permission to upload the living page every round, in e
 
 - The vaut path is `docs/<session>.html`, with the session named in kebab-case.
 - First round: `vaut put --at docs/<session>.html <session folder>/dist/index.html`. Every later round: the same command with `--force`. Uploads are private by default; only Connor can open the URL.
-- After each upload, name it: `vaut name docs/<session>.html round-<n>`, counting from `round-1`. This snapshots the page as a Named Version, reachable at `?version=round-<n>`, so Connor can ask for "the round 3 options" back. Continue from the highest `round-<n>` in `vaut history docs/<session>.html`; a Name is never reused.
+- After each upload, name it: `vaut name docs/<session>.html round-<n>`, counting from `round-1`. This snapshots the page as a Named Version, at the URL `vaut name` prints, so Connor can ask for "the round 3 options" back. Continue from the highest `round-<n>` in `vaut history docs/<session>.html`; a Name is never reused.
 - Report the URL only after the upload succeeds. If `vaut` is missing or not signed in, tell Connor.
 - Keep the private URL out of public PRs and issues.
