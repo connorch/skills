@@ -1,6 +1,6 @@
 ---
 name: html-communication
-description: Writes HTML writeups and publishes them privately to files.vaut.dev. Use when the user asks for an HTML writeup of work, such as a plan, spec, findings, report, or UI mocks, that is not part of the codebase.
+description: Writes HTML writeups and publishes them privately to files.vaut.dev. Use when the user asks for an HTML writeup of work, such as a plan, spec, findings, or report, that is not part of the codebase.
 metadata:
   requires: "the vaut CLI on PATH (see the $vaut-file-hosting skill)"
 ---
@@ -10,7 +10,7 @@ metadata:
 ## When to Use
 
 Use this skill when the user wants a plan, spec, write-up, findings, summary,
-report, comparison, or set of UI mocks presented as readable HTML.
+report, or comparison presented as readable HTML.
 
 Do not use it for HTML that ships as part of a product.
 
@@ -25,8 +25,10 @@ Create one self-contained HTML file, capped at 1MB.
 - Use semantic HTML, inline CSS, inline SVG, and HTTPS or data-URL images.
 - Use diagrams, charts, or visualizations when you think it will actually be useful to the user. Connor is a visual learner.
 - Use an inline classic script only when interactivity materially helps. Keep
-  scripted pages useful without JavaScript; the sandbox blocks storage, fetch,
-  workers, frames, forms, and popups.
+  scripted pages useful without JavaScript. Vaut runs the page in a sandbox
+  with an opaque origin: scripts cannot fetch Vaut URLs (inline the data
+  instead), and browser storage (localStorage, IndexedDB), cookies, and
+  workers do not work.
 - In script-free files, give external links `target="_blank"` and
   `rel="noopener noreferrer"`. If any script exists, omit `target="_blank"`.
 
@@ -52,13 +54,7 @@ This palette is a suggestion. Use unless you have a need or are asked to deviate
 
 ## UI Mocks
 
-When the user asks for variants:
-
-- Render real styled variants, not descriptions.
-- Label them `A`, `B`, `C`... for easy selection.
-- Lay them out for direct comparison.
-- Keep one file across iterations and publish to the same `--at` path so its
-  URL stays stable.
+For mocks, design options, or variants, use the $mock-iteration skill instead. It covers the page and publishing on its own.
 
 ## Publish
 

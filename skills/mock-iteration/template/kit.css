@@ -1,0 +1,130 @@
+/* The page's own chrome. Plain CSS on the theme's shadcn variables, with
+   fallbacks, so it reads the same in any app theme. Every rule targets a kit
+   class directly, so none of it reaches into a mock. */
+.mk-page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px;
+  --mk-border: var(--color-border, #2a2a2a);
+  --mk-muted: var(--color-muted-foreground, #a0a0a0);
+}
+.mk-title {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.mk-decisions {
+  width: 100%;
+  margin-bottom: 16px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.mk-decisions th,
+.mk-decisions td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--mk-border);
+  text-align: left;
+  vertical-align: top;
+}
+.mk-surface {
+  border-top: 1px solid var(--mk-border);
+}
+.mk-surface > summary {
+  padding: 8px 0;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+.mk-tag {
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.mk-decided {
+  color: #34d399;
+}
+.mk-open {
+  color: #fbbf24;
+}
+.mk-option {
+  padding-bottom: 20px;
+}
+.mk-option-title {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.mk-frames {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+/* A frame and the arrow after it, so an arrow never wraps onto a line alone. */
+.mk-step {
+  display: flex;
+  align-self: stretch;
+  gap: 16px;
+  min-width: 0;
+}
+.mk-frame {
+  margin: 0;
+  min-width: 0;
+  cursor: zoom-in;
+}
+.mk-frame figcaption {
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: var(--mk-muted);
+}
+/* Holds fixed and absolute children inside the frame. */
+.mk-canvas {
+  position: relative;
+  contain: layout paint;
+}
+/* A device screen's edge, so a dark screen stays visible on a dark page. */
+.mk-screen {
+  outline: 1px solid var(--mk-border);
+}
+/* Inside a device screen, viewport-height classes fill the screen, not the window. */
+.mk-screen :is(.h-screen, .h-dvh, .h-svh, .h-lvh) {
+  height: var(--mk-screen-h);
+}
+.mk-screen :is(.min-h-screen, .min-h-dvh, .min-h-svh, .min-h-lvh) {
+  min-height: var(--mk-screen-h);
+}
+.mk-arrow {
+  align-self: center;
+  color: var(--mk-muted);
+}
+.mk-tap {
+  position: relative;
+  display: grid;
+}
+.mk-tap::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(44px / var(--mk-zoom, 1));
+  height: calc(44px / var(--mk-zoom, 1));
+  translate: -50% -50%;
+  border: calc(2px / var(--mk-zoom, 1)) solid #38bdf8;
+  border-radius: 50%;
+  background: rgb(56 189 248 / 0.25);
+  pointer-events: none;
+}
+.mk-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #000;
+  cursor: zoom-out;
+}

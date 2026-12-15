@@ -1,0 +1,8 @@
+/* The app's own stylesheet: its Tailwind import, theme, fonts, and utilities. */
+@import "../../../src/index.css";
+@import "./kit.css";
+
+/* .context is gitignored, which hides it from Tailwind's automatic source
+   detection, so name both sources: the app's components and this session. */
+@source "../../../src";
+@source "./";
