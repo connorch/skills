@@ -7,13 +7,13 @@ metadata:
 
 # Mock Iteration
 
-A design session runs on one **living page**: a single HTML file that holds every open option and every decision, privately published with the $vaut-file-hosting skill and republished in place each **round**.
+A design session runs on one **living page**: a single HTML file, built from a small React app that uses the app's own components, that holds every open option and every decision. It is privately published with the $vaut-file-hosting skill and republished in place each **round**.
 
 The page mocks one or more **surfaces**: each a thing being designed (an activity page, a device modal, a status indicator) that ends in one chosen option. Each surface holds **options**: whole, alternative takes on that surface. When a surface hides two independent choices, split it into two surfaces.
 
 ## Loop
 
-1. **Build.** Update the living page for this round. On the first round, start from a copy of [`scaffold.html`](scaffold.html), which already carries the page behaviour under [Page](#page), and swap in the app's [Theme](#theme).
+1. **Build.** Write this round into the session's `mocks.tsx` and build the page (see [Mock app](#mock-app)). On the first round, set the session up first.
 2. **Publish** to the same vaut path every round and name the result `round-<n>` (see [Publish](#publish)), so the URL stays stable and every round stays reachable by name.
 3. **Report and stop.** Reply with the URL, the round's Name, and every option added or removed (by label). Then wait for Connor.
 
@@ -43,38 +43,35 @@ Surfaces are numbered and options take their surface's number plus a letter, so 
 
 Surface and option labels are **permanent**: each names one surface or option for the whole session, and a removed one's label is retired, never reused. New surfaces take the next unused number; new options take the next unused letter in their surface (after 2A to 2C, the next are 2D and 2E; after Z, AA). Editing an option keeps its label: a fixed frame or an added step is still 2C, and a new letter is for a real variant.
 
-An option shown in more than one picture holds **frames**: the steps of a flow, the states of its design (a button's default, loading, and disabled looks), or both. Frames are numbered after their option's label in display order (`2C.1`, `2C.2`), so Connor can point at one in feedback; picks and locks name options, never frames. Steps in order have `→` between them; states have none, and their caption names the state. Frame numbers follow the current page: when frames are added or removed, the reply says which moved (the old 2C.2 is now 2C.3).
+An option shown in more than one picture holds **frames**: the steps of a flow, the states of its design (a button's default, loading, and disabled looks), or both. The kit numbers frames after their option's label in display order (`2C.1`, `2C.2`), so Connor can point at one in feedback; picks and locks name options, never frames. Mark the steps of a flow `step`, and the kit puts `→` between them; give a state a caption naming it. Frame numbers follow the current page: when frames are added or removed, the reply says which moved (the old 2C.2 is now 2C.3).
 
-## Theme
+## Mock app
 
-Mocks are written in **Tailwind** utilities, styled with the app's own theme, so they sit cohesively in the app and their classes carry straight into implementation. Use the app's shadcn class strings for any component it already has.
+Each session is a small Vite app inside the app package (the one holding its React components and Tailwind stylesheet), at `<app>/.context/mocks/<session>/`. It builds into one self-contained HTML file with the app's real components, theme, fonts, and icons inlined, so the page looks like the app and a locked option's code carries straight into implementation.
 
-The scaffold loads Tailwind from its pinned CDN script and compiles the `<style type="text/tailwindcss">` block in the browser. Replace that block's contents with the app's theme: find the CSS file holding `@import "tailwindcss"` or `@theme` (shadcn puts it in `globals.css` or `styles.css`) and copy its `@custom-variant`, `:root`, `.dark`, `@theme`, and `@layer base` blocks. Leave out `@import` and `@plugin` lines; the CDN cannot load packages. With no app theme in reach, keep the scaffold's shadcn neutral fallback.
+Set a session up once:
 
-**Fonts.** A theme font set at runtime (`--font-sans: var(--font-geist-sans)` from `next/font`) is undefined in the mock, which then falls back to the system font. Load the same font from Google Fonts with a `<link>` in `<head>` and define the variable in the theme block (`:root { --font-geist-sans: "Geist", ui-sans-serif, system-ui, sans-serif; }`). A font Google Fonts lacks keeps the system stack.
+1. Copy [`template/`](template/) to `<app>/.context/mocks/<session>/`, and confirm `git check-ignore` reports the folder ignored.
+2. Point it at the app: in `styles.css`, the paths to the app's stylesheet (the one holding `@import "tailwindcss"`) and its source folder; in `vite.config.ts`, the app's `resolve.alias`.
 
-**Icons.** The scaffold loads Iconify, which renders any icon set as `<iconify-icon icon="<prefix>:<name>">`. Use the app's icon library: find it in `package.json` and use its prefix (`lucide-react` → `lucide`, `@tabler/icons-react` → `tabler`, `@heroicons/react` → `heroicons`, `@phosphor-icons/react` → `ph`, `@radix-ui/react-icons` → `radix-icons`; for `react-icons`, the import path's set, such as `react-icons/lu` → `lucide`). Names are the component name in kebab-case, without the library's prefix or `Icon` affix: `<ChevronDown />` is `lucide:chevron-down`, `<IconSettings />` is `tabler:settings`, `<LuBell />` is `lucide:bell`. A non-default style is a suffix, such as `heroicons:bell-solid`.
+Build every round from the app package with the app's own Vite CLI: `vite build --config .context/mocks/<session>/vite.config.ts` (`vp build` in a Vite+ repo). The page is the session's `dist/index.html`.
 
-The `dark` class on `<html>` picks the mode; set it to the app's default.
+**Import to reuse, copy to change.** Import the app's components as they are, with mock data through their props. To change a component, copy it into the session folder and change the copy; the app's own files stay untouched until Connor locks a direction. Wrap the page in whatever providers the components need (a fresh `QueryClient`, say) inside `mocks.tsx`. A screen laid out against the viewport (`h-screen`) goes in a frame with the device's `size`, such as `[1280, 800]`.
 
-## Page
+`mocks.tsx` describes the session as data (`Session`, in `kit.tsx`): its `focus` surface, and each surface's options, frames, and `locked` option. The kit renders the rest: the Decisions table, one collapsible section per surface with only `focus` expanded on load, Cmd-click (Ctrl-click) on a header to expand or collapse every section, Decided/Open tags derived from `locked`, frame labels and step arrows, and full screen on a click (a frame rendered again at its own size and scaled with a CSS transform, so its layout never changes). Frames are inert pictures; show each state as its own frame.
 
-- **Decisions table** at the top. One row per surface: its label, its state (the locked option once Decided, otherwise the options still on the page), and status Decided or Open.
-- **One `<details>` per surface.** On page load, only the surface under discussion this round is expanded: it alone carries `open`, and every other surface loads collapsed.
-- **Surface tags** mirror the table: a surface reads Decided exactly when it is locked. Change the table and the tags in the same edit.
-- **Options** are real styled mocks, side by side within their surface. Each picture of an option is a `<figure data-frame>`; its frames wrap like the rest of the page.
-- **Full screen.** Clicking a frame or image opens it full screen, scaled with a CSS transform so its layout is unchanged.
+## Content
+
 - **Realistic states.** Mock the real current setup (only the devices that exist today, real names, real counts), plus a fully loaded case where it shows how the design scales. Copy uses the app's real wording and the terms in its `CONTEXT.md`, if one exists.
 - **Style.** Information-dense, minimal copy. Plain sections on hairline dividers, with headers sitting directly on their content: no decorative cards or pills, no subtitle lines. Hyphens for every dash. Static visuals only: no pulse, shimmer, or spinners.
-
-The page is one self-contained HTML file of any size, readable on a phone. Its external resources are the scaffold's Tailwind and Iconify scripts and any Google Fonts stylesheet; behaviour goes in an inline `<script>` using `addEventListener`. It holds no secrets, private URLs, or local filesystem paths.
+- **Self-contained.** The page holds no secrets, private URLs, or local filesystem paths.
 
 ## Publish
 
 Connor has given standing permission to upload the living page every round, in every mode; upload without asking.
 
-- Name the file in kebab-case, ending in `.html`.
-- First round: `vaut put --at docs/<file name> <file path>`. Every later round: the same command with `--force`. Uploads are private by default; only Connor can open the URL.
-- After each upload, name it: `vaut name docs/<file name> round-<n>`, counting from `round-1`. This snapshots the page as a Named Version, reachable at `?version=round-<n>`, so Connor can ask for "the round 3 options" back. Continue from the highest `round-<n>` in `vaut history docs/<file name>`; a Name is never reused.
+- The vaut path is `docs/<session>.html`, with the session named in kebab-case.
+- First round: `vaut put --at docs/<session>.html <session folder>/dist/index.html`. Every later round: the same command with `--force`. Uploads are private by default; only Connor can open the URL.
+- After each upload, name it: `vaut name docs/<session>.html round-<n>`, counting from `round-1`. This snapshots the page as a Named Version, reachable at `?version=round-<n>`, so Connor can ask for "the round 3 options" back. Continue from the highest `round-<n>` in `vaut history docs/<session>.html`; a Name is never reused.
 - Report the URL only after the upload succeeds. If `vaut` is missing or not signed in, tell Connor.
 - Keep the private URL out of public PRs and issues.

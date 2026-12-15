@@ -1,0 +1,99 @@
+/* The page's own chrome. Plain CSS on the theme's shadcn variables, with
+   fallbacks, so it reads the same in any app theme. */
+.mk-page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.45;
+  --mk-border: var(--color-border, #2a2a2a);
+  --mk-muted: var(--color-muted-foreground, #a0a0a0);
+}
+.mk-page h1 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.mk-decisions {
+  width: 100%;
+  margin-bottom: 16px;
+  border-collapse: collapse;
+}
+.mk-decisions th,
+.mk-decisions td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--mk-border);
+  text-align: left;
+  vertical-align: top;
+}
+.mk-page details {
+  border-top: 1px solid var(--mk-border);
+}
+.mk-page summary {
+  padding: 8px 0;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+.mk-tag {
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.mk-decided {
+  color: #34d399;
+}
+.mk-open {
+  color: #fbbf24;
+}
+.mk-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding-bottom: 16px;
+}
+.mk-option {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.mk-option h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.mk-frames {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.mk-frame {
+  margin: 0;
+  min-width: 0;
+  cursor: zoom-in;
+}
+.mk-frame figcaption {
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: var(--mk-muted);
+}
+.mk-canvas {
+  overflow: hidden;
+}
+.mk-arrow {
+  color: var(--mk-muted);
+}
+.mk-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: rgb(0 0 0 / 0.9);
+  cursor: zoom-out;
+}
