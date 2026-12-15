@@ -1,10 +1,10 @@
 // Builds this mock session into one self-contained dist/index.html, using the
 // app's own Vite, React, and Tailwind. Run it from the app package:
-//   node_modules/.bin/vite build --config .context/mocks/<session>/vite.config.ts
+//   pnpm exec vite build --config .context/mocks/<session>/vite.config.ts
+// (vp in place of vite when the app's build script uses vp).
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import type { Plugin } from "vite";
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
@@ -25,14 +25,21 @@ export default {
   },
 };
 
+// The slice of Vite's output bundle this plugin reads, typed here so the config
+// needs no import from a particular Vite package.
+type Bundle = Record<
+  string,
+  { type: "chunk"; code: string } | { type: "asset"; source: string | Uint8Array }
+>;
+
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Moves the built script and stylesheet into index.html, so the page is one file.
-function inlineIntoHtml(): Plugin {
+function inlineIntoHtml() {
   return {
     name: "inline-into-html",
-    enforce: "post",
-    generateBundle(_, bundle) {
+    enforce: "post" as const,
+    generateBundle(_: unknown, bundle: Bundle) {
       const html = bundle["index.html"];
       if (html?.type !== "asset") return;
       let page = String(html.source);

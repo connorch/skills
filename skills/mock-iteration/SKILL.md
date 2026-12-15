@@ -51,18 +51,24 @@ Each session is a small Vite app inside the app package (the one holding its Rea
 
 Set a session up once:
 
-1. Copy [`template/`](template/) to `<app>/.context/mocks/<session>/`, and confirm `git check-ignore` reports the folder ignored.
-2. Point it at the app: in `styles.css`, the paths to the app's stylesheet (the one holding `@import "tailwindcss"`) and its source folder; in `vite.config.ts`, the app's `resolve.alias`.
+1. Copy [`template/`](template/) to `<app>/.context/mocks/<session>/`. If `git check-ignore` does not report the folder ignored, add `.context/` to the file `git rev-parse --git-path info/exclude` names, never to a tracked `.gitignore`.
+2. Point it at the app: in `styles.css`, the paths to the app's stylesheet (the one holding `@import "tailwindcss"`) and its source folder; in `vite.config.ts`, the app's `resolve.alias`; in `tsconfig.json`, the app's tsconfig.
 
-Build every round from the app package with the app's own Vite CLI: `vite build --config .context/mocks/<session>/vite.config.ts` (`vp build` in a Vite+ repo). The page is the session's `dist/index.html`.
+Each round, from the app package, with its package manager and the Vite CLI its `build` script uses (`vp` in a Vite+ repo):
 
-**Import to reuse, copy to change.** Import the app's components as they are, with mock data through their props. To change a component, copy it into the session folder and change the copy; the app's own files stay untouched until Connor locks a direction. Wrap the page in whatever providers the components need (a fresh `QueryClient`, say) inside `mocks.tsx`. A screen laid out against the viewport (`h-screen`) goes in a frame with the device's `size`, such as `[1280, 800]`.
+1. Typecheck: `pnpm exec tsc -p .context/mocks/<session>`.
+2. Build: `pnpm exec vite build --config .context/mocks/<session>/vite.config.ts`. The page is the session's `dist/index.html`.
+3. Open the page in a browser and confirm the focus surface renders with no console errors.
 
-`mocks.tsx` describes the session as data (`Session`, in `kit.tsx`): its `focus` surface, and each surface's options, frames, and `locked` option. The kit renders the rest: the Decisions table, one collapsible section per surface with only `focus` expanded on load, Cmd-click (Ctrl-click) on a header to expand or collapse every section, Decided/Open tags derived from `locked`, frame labels and step arrows, and full screen on a click (a frame rendered again at its own size and scaled with a CSS transform, so its layout never changes). Frames are inert pictures; show each state as its own frame.
+**Import to reuse, copy to change.** Import the app's components as they are, with mock data through their props. To change a component, copy it into the session folder and change the copy; the app's own files stay untouched until Connor locks a direction. Wrap the page in whatever providers the components need (a fresh `QueryClient`, say) inside `mocks.tsx`. Copy as a **still** any component that acts on its own (ticks like a clock, animates, fetches, draws WebGL) or portals out of its frame (a dialog, drawer, or popover): the copy renders one moment of it in place.
+
+`mocks.tsx` describes the session as data (`Session`, in `kit.tsx`): its `focus` surface, and each surface's options, frames, and `locked` option. The kit renders the rest: the Decisions table, one collapsible section per surface with only `focus` expanded on load, Cmd-click (Ctrl-click) on a header to expand or collapse every section, Decided/Open tags derived from `locked`, frame labels and step arrows, and full screen on a click (the frame rendered again at its own size and scaled, so its layout never changes). Frames are inert pictures; show each state as its own frame, and wrap the element a step taps in `<Tap>` to mark it.
+
+A whole screen goes in a frame with the device's `size`, such as `[1280, 800]` or `[390, 844]`. Its fixed and absolute children stay inside the frame, but viewport units and breakpoints (`h-screen`, `md:`) follow the browser window, so size a copied screen to its frame (`h-full`).
 
 ## Content
 
-- **Realistic states.** Mock the real current setup (only the devices that exist today, real names, real counts), plus a fully loaded case where it shows how the design scales. Copy uses the app's real wording and the terms in its `CONTEXT.md`, if one exists.
+- **Realistic states.** Mock the real current setup (only the devices that exist today, real names, real counts), plus a fully loaded case where it shows how the design scales. Start from the app's fixtures or data snapshots where it has them. Copy uses the app's real wording and the terms in its glossary (`CONTEXT.md` or `GLOSSARY.md`), if one exists.
 - **Style.** Information-dense, minimal copy. Plain sections on hairline dividers, with headers sitting directly on their content: no decorative cards or pills, no subtitle lines. Hyphens for every dash. Static visuals only: no pulse, shimmer, or spinners.
 - **Self-contained.** The page holds no secrets, private URLs, or local filesystem paths.
 

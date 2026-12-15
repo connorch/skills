@@ -1,7 +1,7 @@
 // The living page's structure. A session describes its surfaces as data, and
-// the kit derives everything kept in sync by hand before: frame labels (2C.1),
-// arrows between steps, the Decisions table, and each surface's Decided/Open tag.
-import { type MouseEvent, type ReactNode, useEffect, useState } from "react";
+// the kit derives the rest: frame labels (2C.1), arrows between steps, the
+// Decisions table, each surface's Decided/Open tag, and full screen.
+import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
 export type Frame = {
   node: ReactNode;
@@ -9,8 +9,10 @@ export type Frame = {
   caption?: string;
   /** A step in an ordered flow. Consecutive steps get an arrow between them. */
   step?: boolean;
-  /** Render inside a box of this size, for screens laid out against a viewport. */
-  size?: readonly [width: number, height: number];
+  /** A device screen of this size, such as [1280, 800] or [390, 844]. Fixed and
+   * absolute children stay inside it; viewport units and breakpoints still
+   * follow the browser window. */
+  size?: Size;
 };
 
 export type Option = {
@@ -35,14 +37,18 @@ export type Session = {
   surfaces: readonly Surface[];
 };
 
-// Sized frames show at most this wide on the page; full screen shows them whole.
-const SIZED_FRAME_MAX = 420;
+type Size = readonly [width: number, height: number];
 
-type Expanded = { frame: Frame; width: number; height: number };
+// Device screens show at most this wide on the page; full screen shows them whole.
+const SCREEN_MAX_WIDTH = 420;
 
 export function MockPage({ title, focus, surfaces }: Session) {
   const [open, setOpen] = useState(() => new Set([focus]));
-  const [expanded, setExpanded] = useState<Expanded | null>(null);
+  const [expanded, setExpanded] = useState<{ frame: Frame; size: Size } | null>(null);
+
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
 
   const toggle = (n: number, event: MouseEvent) => {
     event.preventDefault();
@@ -58,7 +64,7 @@ export function MockPage({ title, focus, surfaces }: Session) {
 
   return (
     <main className="mk-page">
-      <h1>{title}</h1>
+      <h1 className="mk-title">{title}</h1>
       <table className="mk-decisions">
         <thead>
           <tr>
@@ -87,30 +93,30 @@ export function MockPage({ title, focus, surfaces }: Session) {
         </tbody>
       </table>
       {surfaces.map((surface) => (
-        <details key={surface.n} open={open.has(surface.n)}>
+        <details key={surface.n} className="mk-surface" open={open.has(surface.n)}>
           <summary onClick={(event) => toggle(surface.n, event)}>
             {surfaceLabel(surface)} <Tag decided={surface.locked !== undefined} />
           </summary>
-          <div className="mk-options">
-            {surface.options.map((option) => (
-              <section key={option.id} className="mk-option">
-                <h3>
-                  Option {option.id} - {option.title}
-                </h3>
-                <div className="mk-frames">
-                  {option.frames.map((frame, i) => (
-                    <FrameView
-                      key={i}
-                      frame={frame}
-                      label={option.frames.length > 1 ? `${option.id}.${i + 1}` : undefined}
-                      arrow={!!frame.step && !!option.frames[i + 1]?.step}
-                      onExpand={setExpanded}
-                    />
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
+          {surface.options.map((option) => (
+            <section key={option.id} className="mk-option">
+              <h3 className="mk-option-title">
+                Option {option.id} - {option.title}
+              </h3>
+              <div className="mk-frames">
+                {option.frames.map((frame, i) => (
+                  <FrameView
+                    key={i}
+                    frame={frame}
+                    caption={[option.frames.length > 1 && `${option.id}.${i + 1}`, frame.caption]
+                      .filter(Boolean)
+                      .join(" ")}
+                    arrow={!!frame.step && !!option.frames[i + 1]?.step}
+                    onExpand={(size) => setExpanded({ frame, size })}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
         </details>
       ))}
       {expanded && <FullScreen {...expanded} onClose={() => setExpanded(null)} />}
@@ -124,52 +130,58 @@ function Tag({ decided }: { decided: boolean }) {
   return <span className={decided ? "mk-tag mk-decided" : "mk-tag mk-open"}>{decided ? "Decided" : "Open"}</span>;
 }
 
-// One picture of an option. Frames are inert: a click opens it full screen.
+/** Marks where a step's tap lands: wrap the tapped element. */
+export function Tap({ children }: { children: ReactNode }) {
+  return <div className="mk-tap">{children}</div>;
+}
+
+// One picture of an option, with its arrow kept beside it. A click opens it full screen.
 function FrameView({
   frame,
-  label,
+  caption,
   arrow,
   onExpand,
 }: {
   frame: Frame;
-  label?: string;
+  caption: string;
   arrow: boolean;
-  onExpand: (expanded: Expanded) => void;
+  onExpand: (size: Size) => void;
 }) {
-  const caption = [label, frame.caption].filter(Boolean).join(" ");
-  const zoom = frame.size ? Math.min(1, SIZED_FRAME_MAX / frame.size[0]) : 1;
+  const canvas = useRef<HTMLDivElement>(null);
+  const style = frame.size && {
+    width: frame.size[0],
+    height: frame.size[1],
+    zoom: Math.min(1, SCREEN_MAX_WIDTH / frame.size[0]),
+  };
   return (
-    <>
+    <div className="mk-step">
       <figure
         className="mk-frame"
-        onClick={(event) => {
-          const box = event.currentTarget.querySelector(".mk-canvas")!.getBoundingClientRect();
-          const [width, height] = frame.size ?? [box.width, box.height];
-          onExpand({ frame, width, height });
-        }}
+        onClick={() => onExpand(frame.size ?? [canvas.current!.offsetWidth, canvas.current!.offsetHeight])}
       >
         {caption && <figcaption>{caption}</figcaption>}
-        <div className="mk-canvas" inert style={frame.size && { width: frame.size[0], height: frame.size[1], zoom }}>
+        <div ref={canvas} className="mk-canvas" inert style={style}>
           {frame.node}
         </div>
       </figure>
       {arrow && <span className="mk-arrow">→</span>}
-    </>
+    </div>
   );
 }
 
 // Renders the frame again at its own size, scaled with a transform to fit the
-// screen, so its layout is exactly what the page shows. A click or Escape closes it.
-function FullScreen({ frame, width, height, onClose }: Expanded & { onClose: () => void }) {
+// screen (at most 4x, so a small component stays a sensible size), so its layout
+// is exactly what the page shows. A click or Escape closes it.
+function FullScreen({ frame, size: [width, height], onClose }: { frame: Frame; size: Size; onClose: () => void }) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
   }, [onClose]);
-  const scale = Math.min((innerWidth * 0.95) / width, (innerHeight * 0.95) / height);
+  const scale = Math.min(4, (innerWidth * 0.95) / width, (innerHeight * 0.95) / height);
   return (
     <div className="mk-fullscreen" onClick={onClose}>
-      <div inert style={{ width, height, flex: "none", transform: `scale(${scale})` }}>
+      <div className="mk-canvas" inert style={{ width, height, flex: "none", transform: `scale(${scale})` }}>
         {frame.node}
       </div>
     </div>
