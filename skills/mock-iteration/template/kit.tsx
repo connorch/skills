@@ -79,7 +79,7 @@ export function MockPage({ title, focus, surfaces }: Session) {
         </thead>
         <tbody>
           {surfaces.map((surface) => {
-            const locked = surface.options.find((o) => o.id === surface.locked);
+            const locked = lockedOption(surface);
             return (
               <tr key={surface.n}>
                 <td>{surfaceLabel(surface)}</td>
@@ -99,7 +99,7 @@ export function MockPage({ title, focus, surfaces }: Session) {
       {surfaces.map((surface) => (
         <details key={surface.n} className="mk-surface" open={open.has(surface.n)}>
           <summary onClick={(event) => toggle(surface.n, event)}>
-            {surfaceLabel(surface)} <Tag decided={surface.locked !== undefined} />
+            {surfaceLabel(surface)} <Tag decided={!!lockedOption(surface)} />
           </summary>
           {surface.options.map((option) => (
             <section key={option.id} className="mk-option">
@@ -129,6 +129,9 @@ export function MockPage({ title, focus, surfaces }: Session) {
 }
 
 const surfaceLabel = (surface: Surface) => `Surface ${surface.n}: ${surface.title}`;
+
+// A surface is Decided when `locked` names one of its options.
+const lockedOption = (surface: Surface) => surface.options.find((o) => o.id === surface.locked);
 
 function Tag({ decided }: { decided: boolean }) {
   return <span className={decided ? "mk-tag mk-decided" : "mk-tag mk-open"}>{decided ? "Decided" : "Open"}</span>;
