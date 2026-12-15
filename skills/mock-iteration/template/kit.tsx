@@ -201,12 +201,18 @@ function FullScreen({ frame, size: [width, height], onClose }: { frame: Frame; s
     return () => removeEventListener("keydown", onKey);
   }, [onClose]);
   const scale = Math.min(4, (innerWidth * 0.95) / width, (innerHeight * 0.95) / height);
+  // The page's own background (body's, else html's, else the browser default),
+  // which a transparent frame shows through on the page.
+  const background =
+    [document.body, document.documentElement]
+      .map((element) => getComputedStyle(element).backgroundColor)
+      .find((color) => color !== "rgba(0, 0, 0, 0)") ?? "Canvas";
   return (
     <div className="mk-fullscreen" onClick={onClose}>
       <div
         className={frame.size ? "mk-canvas mk-screen" : "mk-canvas"}
         inert
-        style={{ ...screenStyle([width, height]), flex: "none", transform: `scale(${scale})` }}
+        style={{ ...screenStyle([width, height]), flex: "none", transform: `scale(${scale})`, background }}
       >
         {frame.node}
       </div>
