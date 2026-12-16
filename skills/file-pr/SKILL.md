@@ -33,13 +33,26 @@ GOOD
 
 > ✅ My "new worktree" default was ignored when starting new threads on existing worktrees. Super unintuitive. Now your preferences always apply.
 
+Include evidence in the PR description. For visible changes, capture a
+screenshot of the result. When a comparison helps, label **Before** and
+**After** screenshots of the same view on the base and PR branches. For
+nonvisual changes, give a concrete result you observed, such as a failing
+test that now passes or a sample of the changed command output.
+
+Check the title, description, quotes, and attachments for secrets and private
+details before uploading or submitting anything.
+
+Embed images inline as GitHub attachments. Never use an external image host.
+For each image, match the path in the body (e.g. `![After](./after.png)`)
+with `--attach ./after.png` on `gh pr create` or `gh pr edit`. If the flag is
+unavailable, drop the images into GitHub's PR editor and wait for the uploads.
+Verify the images render in the saved description. If GitHub uploads are
+unavailable, include observed text evidence and report the limitation to the user.
+
 End the description with the public model name and harness that made the
 changes, for example `Created with <model> in <harness>.` Include subagent
 models that wrote part of the change. Use the model name the harness reports.
 If model identity is unavailable, name the harness without guessing a model.
-
-Before submission, check the title, description, quotes, and attachments for
-secrets and private details.
 
 Open a real PR rather than a draft so review bots run. If `gh pr create` fails
 because the GraphQL rate limit is used up, open it through REST with
