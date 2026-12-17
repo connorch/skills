@@ -40,6 +40,8 @@ selects the reviewer based on the implementing model.
 CodeRabbit reviews too.
 `council` and `takeover` are not used.
 
+`catch-up` was imported separately from `b4260d8` after the snapshot below.
+
 Tracked upstream commit: `7de017b` (2026-10-24).
 
 To see what upstream changed since then, and port it to `skills/`:
