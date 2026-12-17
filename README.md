@@ -24,6 +24,7 @@ skills add connorch/skills --skill claude-code-subagent
 skills add connorch/skills --skill shape-check
 skills add connorch/skills --skill shape-fix
 skills add connorch/skills --skill pull-upstream
+skills add connorch/skills --skill catch-up
 skills add connorch/skills --skill babysit-pr
 skills add connorch/skills --skill merge-risk
 skills add connorch/skills --skill file-pr
@@ -51,7 +52,7 @@ skills add connorch/skills --skill improve
 You can also install multiple specific skills in one command:
 
 ```sh
-skills add connorch/skills --skill qa-ux-plan qa-ux-verify codex-review codex-implementation claude-code-subagent shape-check shape-fix pull-upstream babysit-pr merge-risk file-pr leaving-pr-comments review-loop full-send full-stop modernize handoff grill-with-docs grilling domain-modeling html-communication mock-iteration vaut-file-hosting fleet-exec jev mac-vm bambu-print t3-browser motion-explainer improve
+skills add connorch/skills --skill qa-ux-plan qa-ux-verify codex-review codex-implementation claude-code-subagent shape-check shape-fix pull-upstream catch-up babysit-pr merge-risk file-pr leaving-pr-comments review-loop full-send full-stop modernize handoff grill-with-docs grilling domain-modeling html-communication mock-iteration vaut-file-hosting fleet-exec jev mac-vm bambu-print t3-browser motion-explainer improve
 ```
 
 ## Shipping to your machines
