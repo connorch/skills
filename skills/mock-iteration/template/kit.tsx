@@ -46,9 +46,11 @@ type Style = CSSProperties & Record<`--mk-${string}`, string | number>;
 // together at similar heights; full screen shows them whole.
 const SCREEN_MAX = [420, 520] as const;
 
+type ExpandedFrame = { frame: Frame; size: Size; label: string };
+
 export function MockPage({ title, focus, surfaces }: Session) {
   const [open, setOpen] = useState(() => new Set([focus]));
-  const [expanded, setExpanded] = useState<{ frame: Frame; size: Size } | null>(null);
+  const [expanded, setExpanded] = useState<ExpandedFrame | null>(null);
 
   useEffect(() => {
     document.title = title;
@@ -107,17 +109,22 @@ export function MockPage({ title, focus, surfaces }: Session) {
                 Option {option.id} - {option.title}
               </h3>
               <div className="mk-frames">
-                {option.frames.map((frame, i) => (
-                  <FrameView
-                    key={i}
-                    frame={frame}
-                    caption={[option.frames.length > 1 && `${option.id}.${i + 1}`, frame.caption]
-                      .filter(Boolean)
-                      .join(" ")}
-                    arrow={!!frame.step && !!option.frames[i + 1]?.step}
-                    onExpand={(size) => setExpanded({ frame, size })}
-                  />
-                ))}
+                {option.frames.map((frame, i) => {
+                  const frameId = option.frames.length > 1 ? `${option.id}.${i + 1}` : undefined;
+                  return (
+                    <FrameView
+                      key={frameId ?? option.id}
+                      frame={frame}
+                      caption={[frameId, frame.caption].filter(Boolean).join(" ")}
+                      arrow={!!frame.step && !!option.frames[i + 1]?.step}
+                      onExpand={(size) => setExpanded({
+                        frame,
+                        size,
+                        label: [frameId ?? option.id, surface.title, option.title, frame.caption].filter(Boolean).join(" · "),
+                      })}
+                    />
+                  );
+                })}
               </div>
             </section>
           ))}
@@ -195,15 +202,23 @@ function screenStyle([width, height]: Size, zoom = 1): Style {
 }
 
 // Renders the frame again at its own size, scaled with a transform to fit the
-// screen (at most 4x, so a small component stays a sensible size), so its layout
-// is exactly what the page shows. A click or Escape closes it.
-function FullScreen({ frame, size: [width, height], onClose }: { frame: Frame; size: Size; onClose: () => void }) {
+// space below the one-line label (at most 4x, so a small component stays a sensible size).
+// Its layout stays the same. A click or Escape closes it.
+function FullScreen({ frame, size: [width, height], label, onClose }: ExpandedFrame & { onClose: () => void }) {
+  const labelHeight = 36;
+  const [viewport, setViewport] = useState<Size>(() => [innerWidth, innerHeight]);
+  useEffect(() => {
+    const resize = () => setViewport([innerWidth, innerHeight]);
+    addEventListener("resize", resize);
+    return () => removeEventListener("resize", resize);
+  }, []);
+  const scale = Math.min(4, (viewport[0] * 0.95) / width, ((viewport[1] - labelHeight) * 0.95) / height);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
   }, [onClose]);
-  const scale = Math.min(4, (innerWidth * 0.95) / width, (innerHeight * 0.95) / height);
   // The page's own background (body's, else html's, else the browser default),
   // which a transparent frame shows through on the page.
   const background =
@@ -211,7 +226,10 @@ function FullScreen({ frame, size: [width, height], onClose }: { frame: Frame; s
       .map((element) => getComputedStyle(element).backgroundColor)
       .find((color) => color !== "rgba(0, 0, 0, 0)") ?? "Canvas";
   return (
-    <div className="mk-fullscreen" onClick={onClose}>
+    <div className="mk-fullscreen" style={{ paddingTop: labelHeight }} onClick={onClose}>
+      <div className="mk-fullscreen-label" style={{ lineHeight: `${labelHeight}px` }} title={label}>
+        {label}
+      </div>
       <div
         className={frame.size ? "mk-canvas mk-screen" : "mk-canvas"}
         inert
