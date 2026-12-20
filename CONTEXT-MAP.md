@@ -13,7 +13,9 @@ The `vaut-file-hosting` skill under `skills/` is the agent-facing usage guide
 for the `vaut` CLI, whose context lives in
 [connorch/vaut](https://github.com/connorch/vaut), and the `claude-router`
 skill is the guide for the proxy in
-[connorch/claude-router](https://github.com/connorch/claude-router). Likewise the
+[connorch/claude-router](https://github.com/connorch/claude-router). The
+`motion-explainer` skill loads the video workflow from the pinned fork at
+[connorch/psychopomp](https://github.com/connorch/psychopomp). The
 `bambu-print` skill is the usage guide for the Bambu printing context, and
 `vendor/bambu-studio-ai` is the upstream Python reference it was ported from,
 not a context.
