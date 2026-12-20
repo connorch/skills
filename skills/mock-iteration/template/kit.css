@@ -128,3 +128,21 @@
   background: #000;
   cursor: zoom-out;
 }
+.mk-fullscreen-label {
+  position: absolute;
+  right: 2.5%;
+  display: flex;
+  gap: 10px;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 20px;
+  color: #bdbdbd;
+}
+.mk-fullscreen-label > b {
+  color: #ffab58;
+  font-weight: 650;
+}
+.mk-fullscreen-label > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
