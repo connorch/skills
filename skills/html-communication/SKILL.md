@@ -16,7 +16,8 @@ Do not use it for HTML that ships as part of a product.
 
 ## Document
 
-Create one self-contained HTML file, capped at 1MB.
+Create one self-contained HTML file. Aim for 1 MB or less, but keep explicitly requested
+content and follow-up changes even if they push the file over 1 MB.
 
 - Write it like a spec, not a landing page: yes dense, yes scannable, no hero,
   no decorative chrome, no marketing voice, and no em dashes.
