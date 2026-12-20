@@ -104,10 +104,10 @@ export function MockPage({ title, focus, surfaces }: Session) {
             {surfaceLabel(surface)} <Tag decided={!!lockedOption(surface)} />
           </summary>
           {surface.options.map((option) => (
-            <section key={option.id} className="mk-option">
-              <h3 className="mk-option-title">
+            <details key={option.id} className="mk-option" open>
+              <summary>
                 Option {option.id} - {option.title}
-              </h3>
+              </summary>
               <div className="mk-frames">
                 {option.frames.map((frame, i) => {
                   const frameId = option.frames.length > 1 ? `${option.id}.${i + 1}` : undefined;
@@ -127,7 +127,7 @@ export function MockPage({ title, focus, surfaces }: Session) {
                   );
                 })}
               </div>
-            </section>
+            </details>
           ))}
         </details>
       ))}
