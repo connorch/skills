@@ -29,12 +29,15 @@
 .mk-surface {
   border-top: 1px solid var(--mk-border);
 }
-.mk-surface > summary {
-  padding: 8px 0;
-  font-size: 15px;
+.mk-surface > summary,
+.mk-option > summary {
   font-weight: 600;
   cursor: pointer;
   user-select: none;
+}
+.mk-surface > summary {
+  padding: 8px 0;
+  font-size: 15px;
 }
 .mk-tag {
   margin-left: 8px;
@@ -49,13 +52,12 @@
 .mk-open {
   color: #fbbf24;
 }
-.mk-option {
+.mk-option[open] {
   padding-bottom: 20px;
 }
-.mk-option-title {
-  margin: 0 0 6px;
+.mk-option > summary {
+  padding: 3px 0;
   font-size: 13px;
-  font-weight: 600;
 }
 .mk-frames {
   display: flex;
