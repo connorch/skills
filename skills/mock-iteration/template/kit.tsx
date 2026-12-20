@@ -46,7 +46,7 @@ type Style = CSSProperties & Record<`--mk-${string}`, string | number>;
 // together at similar heights; full screen shows them whole.
 const SCREEN_MAX = [420, 520] as const;
 
-type ExpandedFrame = { frame: Frame; size: Size; label: string };
+type ExpandedFrame = { frame: Frame; size: Size; id: string; label: string };
 
 export function MockPage({ title, focus, surfaces }: Session) {
   const [open, setOpen] = useState(() => new Set([focus]));
@@ -120,7 +120,8 @@ export function MockPage({ title, focus, surfaces }: Session) {
                       onExpand={(size) => setExpanded({
                         frame,
                         size,
-                        label: [frameId ?? option.id, surface.title, option.title, frame.caption].filter(Boolean).join(" · "),
+                        id: frameId ?? option.id,
+                        label: [surface.title, option.title, frame.caption].filter(Boolean).join(" · "),
                       })}
                     />
                   );
@@ -201,18 +202,22 @@ function screenStyle([width, height]: Size, zoom = 1): Style {
   return { width, height, zoom, "--mk-zoom": zoom, "--mk-screen-h": `${height}px` };
 }
 
+function viewportSize(): Size {
+  return [document.documentElement.clientWidth, document.documentElement.clientHeight];
+}
+
 // Renders the frame again at its own size, scaled with a transform to fit the
 // space below the one-line label (at most 4x, so a small component stays a sensible size).
 // Its layout stays the same. A click or Escape closes it.
-function FullScreen({ frame, size: [width, height], label, onClose }: ExpandedFrame & { onClose: () => void }) {
-  const labelHeight = 36;
-  const [viewport, setViewport] = useState<Size>(() => [innerWidth, innerHeight]);
+function FullScreen({ frame, size: [width, height], id, label, onClose }: ExpandedFrame & { onClose: () => void }) {
+  const labelSpace = 28; // 20px line plus an 8px gap.
+  const [[vw, vh], setViewport] = useState(viewportSize);
   useEffect(() => {
-    const resize = () => setViewport([innerWidth, innerHeight]);
+    const resize = () => setViewport(viewportSize());
     addEventListener("resize", resize);
     return () => removeEventListener("resize", resize);
   }, []);
-  const scale = Math.min(4, (viewport[0] * 0.95) / width, ((viewport[1] - labelHeight) * 0.95) / height);
+  const scale = Math.min(4, (vw * 0.95) / width, ((vh - labelSpace) * 0.95) / height);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
@@ -226,9 +231,13 @@ function FullScreen({ frame, size: [width, height], label, onClose }: ExpandedFr
       .map((element) => getComputedStyle(element).backgroundColor)
       .find((color) => color !== "rgba(0, 0, 0, 0)") ?? "Canvas";
   return (
-    <div className="mk-fullscreen" style={{ paddingTop: labelHeight }} onClick={onClose}>
-      <div className="mk-fullscreen-label" style={{ lineHeight: `${labelHeight}px` }} title={label}>
-        {label}
+    <div className="mk-fullscreen" style={{ paddingTop: labelSpace }} onClick={onClose}>
+      <div
+        className="mk-fullscreen-label"
+        style={{ left: (vw - width * scale) / 2, top: (vh - height * scale - labelSpace) / 2 }}
+        title={`${id} ${label}`}
+      >
+        <b>{id}</b> <span>{label}</span>
       </div>
       <div
         className={frame.size ? "mk-canvas mk-screen" : "mk-canvas"}
