@@ -159,7 +159,7 @@ These skills help you plan, verify, write, refactor, and fix code.
 - **mock-iteration** - Iterate on UI mocks on one living HTML page, built as a small React app from the app's own components and published privately to files.vaut.dev: real structural variance, labels unique for the session, a Decisions table, and nothing implemented until a direction is locked.
 - **vaut-file-hosting** - Upload any local file to files.vaut.dev and return a permanent URL (private by default, public on request), backed by the host and the `vaut` CLI in [connorch/vaut](https://github.com/connorch/vaut). Adapted from a skill by Theo Browne.
 - **t3-browser** - Drive T3 Code's built-in Browser panel, which the user watches live, for browser QA and screenshots whenever its `preview_*` tools are available, reaching dev servers by environment port so they resolve to the machine running the code.
-- **motion-explainer** - Turn a pull request, or a question about how something works, into a 1080p60 motion graphic explainer in the style of [Kit Langton's PR films](https://x.com/kitlangton/status/2106623769146233112), rendered with his [psychopomp](https://github.com/kitlangton/psychopomp) engine and published privately to files.vaut.dev. Ships to macOS only.
+- **motion-explainer** - Create motion graphics, PR walkthroughs, product demos, and narrated or silent films with [the Psychopomp fork](https://github.com/connorch/psychopomp). Publish the video and poster privately to Vaut. Ships to macOS only.
 - **jev** - Use TypeSafe's Jev decision model for bulk classification and fast Jev-driven browsing in the Agents Chrome, through the `jevx` CLI in `apps/jevx-cli/`. Ships only to connors-mac-studio.
 
 ## Fleet
