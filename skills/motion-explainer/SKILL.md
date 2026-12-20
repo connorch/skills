@@ -3,7 +3,7 @@ name: motion-explainer
 description: Create or edit motion graphics, PR walkthroughs, explainers, product demos, editorial films, and animated posters with Psychopomp. Publish the finished video and poster privately to Vaut.
 metadata:
   platforms: [darwin]
-  requires: "Fleetfizz's connorch/psychopomp checkout, Rust, ffmpeg, and the vaut CLI"
+  requires: "Fleetfizz's connorch/psychopomp checkout, Rust, ffmpeg, curl, jq, gh, fizz, and the vaut CLI"
 ---
 
 # Motion explainer
